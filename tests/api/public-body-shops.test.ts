@@ -15,6 +15,7 @@ import { GET } from '@/app/api/public/body-shops/route'
 import { POST } from '@/app/api/public/body-shops/[id]/inquiry/route'
 import { getBodyShopSummary } from '@/lib/body-shops'
 import { INDEPENDENT } from '@/lib/body-shop-meta'
+import { FEATURED_BODY_SHOP_IDS } from '@/lib/body-shop-featured'
 import * as email from '@/lib/email'
 
 const mockedEmail = vi.mocked(email)
@@ -77,6 +78,23 @@ describe('getBodyShopSummary', () => {
     for (const shop of summary.showcase) {
       for (const field of CONTACT_FIELDS) expect(shop).not.toHaveProperty(field)
     }
+  })
+
+  /**
+   * The featured ids are derived from the research data (state, ZIP,
+   * street, name). A refresh that changes one of those changes the id,
+   * and the shop would silently stop being featured.
+   */
+  it('every featured shop is still in the published data', () => {
+    const ids = new Set(stored.map((s) => s.id))
+    for (const id of FEATURED_BODY_SHOP_IDS) expect(ids.has(id), id).toBe(true)
+  })
+
+  it('opens the sample with the featured shop', () => {
+    expect(summary.showcase[0].id).toBe(FEATURED_BODY_SHOP_IDS[0])
+    expect(summary.showcase[0].name).toBe('Prestige Creations by JA')
+    // And it takes one slot, not two: no other Jupiter shop next to it.
+    expect(summary.showcase.filter((s) => s.city === summary.showcase[0].city)).toHaveLength(1)
   })
 })
 

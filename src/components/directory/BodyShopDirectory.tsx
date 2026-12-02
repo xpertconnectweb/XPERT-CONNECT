@@ -27,6 +27,7 @@ import { PracticeAreaCards } from './PracticeAreaCards'
 import { FirmRow, type FirmRowData } from './FirmRow'
 import { InfoRequestModal } from './InfoRequestModal'
 import { shopKindMeta } from './shop-meta'
+import { hoistFeaturedShops, isFeaturedBodyShop, pinFeaturedShop } from '@/lib/body-shop-featured'
 
 /**
  * The public Body Shops Directory: the landing block and /body-shops.
@@ -44,7 +45,8 @@ import { shopKindMeta } from './shop-meta'
  *     it recognises from a Florida gazetteer, using each firm's
  *     coordinates. Most shops have none and half are in Minnesota, so
  *     here a city is matched as text, like a name.
- *   - No featured listing.
+ *   - The featured shop is not pinned above results that are only about
+ *     Minnesota (see `body-shop-featured.ts`).
  */
 
 const SORT_OPTIONS = [
@@ -282,10 +284,26 @@ export function BodyShopDirectory({
 
   const outcome = result.primary
   const fallback = result.fallback
-  const matched = useMemo(
+  const rawMatched = useMemo(
     () => outcome.hits.map((hit) => hit.doc.source as unknown as BodyShopListing),
     [outcome]
   )
+
+  /**
+   * The featured shop leads, as the lawyers' featured firm does: hoisted
+   * when it matches, shown above the list with its label when it does
+   * not. When it is shown that way it is not counted, so the count next
+   * to the filters keeps describing the filters.
+   */
+  const featuredShop = useMemo(
+    () => (shops ?? []).find((s) => isFeaturedBodyShop(s.id)) ?? null,
+    [shops]
+  )
+  const featuredInMatches = useMemo(
+    () => (featuredShop ? rawMatched.some((s) => s.id === featuredShop.id) : false),
+    [featuredShop, rawMatched]
+  )
+  const matched = useMemo(() => hoistFeaturedShops(rawMatched), [rawMatched])
   const fallbackRows = useMemo(
     () =>
       fallback?.outcome.hits
@@ -312,6 +330,10 @@ export function BodyShopDirectory({
         : 'loading'
 
   const rows: BodyShopListing[] = view === 'results' ? matched : initialShops
+  const pinned =
+    view === 'results' && featuredShop && !featuredInMatches && pinFeaturedShop(featuredShop, usState, matched)
+      ? featuredShop
+      : null
   const shown =
     view === 'loading'
       ? []
@@ -411,6 +433,7 @@ export function BodyShopDirectory({
       firm={toRow(shop)}
       icon={Car}
       testId="body-shop-row"
+      featured={isFeaturedBodyShop(shop.id)}
       onRequestInfo={setInfoShop}
     />
   )
@@ -427,7 +450,7 @@ export function BodyShopDirectory({
             <h3 className="font-heading text-xl font-bold text-navy">Find a body shop</h3>
             <p className="text-sm text-gray-500 mt-1">
               Search {totalLabel} verified collision and paint shops by name, city, county
-              or chain — then request their contact information.
+              or chain, then request their contact information.
             </p>
           </div>
           <SmartSearchBox
@@ -552,12 +575,16 @@ export function BodyShopDirectory({
 
       {/* List */}
       <div className="rounded-2xl bg-white shadow-sm border border-gray-200/80 overflow-hidden">
+        {pinned && (
+          <ul className="divide-y divide-gray-100 border-b border-gray-100">{renderRow(pinned)}</ul>
+        )}
+
         {view === 'showcase' && (
           <p
             className="border-b border-gray-100 bg-gray-50/60 px-5 py-2.5 text-xs text-gray-500"
             data-testid="body-shop-sample-note"
           >
-            A sample of {totalLabel} verified shops — search to see them all.
+            A sample of {totalLabel} verified shops. Search to see them all.
           </p>
         )}
 

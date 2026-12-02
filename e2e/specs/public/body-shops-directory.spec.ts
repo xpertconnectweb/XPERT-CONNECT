@@ -257,3 +257,40 @@ test('the header is solid at the top of a directory page, not white on white', a
   const home = await page.locator('header').evaluate((el) => getComputedStyle(el).backgroundColor)
   expect(home).toBe('rgba(0, 0, 0, 0)')
 })
+
+test('the featured shop leads every Florida list, labelled and not counted', async ({
+  page,
+  request,
+}) => {
+  const FEATURED = 'Prestige Creations by JA'
+  const rows = page.getByTestId('body-shop-row')
+
+  // First of the sample on the landing page.
+  await page.goto('/')
+  const landingFirst = page.locator('#body-shops').getByTestId('body-shop-row').first()
+  await expect(landingFirst).toContainText(FEATURED)
+  await expect(landingFirst.getByTestId('firm-featured-badge')).toBeVisible()
+
+  // First of the whole directory, with only one label on the page.
+  await openFullPage(page)
+  await expect(rows.first()).toContainText(FEATURED)
+  await expect(page.getByTestId('firm-featured-badge')).toHaveCount(1)
+
+  // A Florida search it does not match: shown above the matches, and the
+  // count still counts only the matches.
+  const all = await feed(request)
+  const flMaaco = all.filter((s) => s.state === 'FL' && s.kind === 'Maaco')
+  await openFullPage(page, '/body-shops?state=FL&area=Maaco')
+  await expect(count(page)).toHaveText(String(flMaaco.length))
+  await expect(rows.first()).toContainText(FEATURED)
+  await expect(rows.nth(1)).toContainText('Maaco')
+  await expect(rows.nth(1).getByTestId('firm-featured-badge')).toHaveCount(0)
+
+  // Minnesota-only results never carry it.
+  await openFullPage(page, '/body-shops?state=MN')
+  await expect(rows.first()).not.toContainText(FEATURED)
+  await expect(page.getByTestId('firm-featured-badge')).toHaveCount(0)
+  await openFullPage(page, '/body-shops?q=Minneapolis')
+  await expect(rows.first()).toContainText(', MN')
+  await expect(page.getByTestId('firm-featured-badge')).toHaveCount(0)
+})

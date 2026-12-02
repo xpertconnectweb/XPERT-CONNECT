@@ -34,11 +34,19 @@ export function isFeaturedFirm(id: string): boolean {
  * simply not loaded yet.
  */
 export function hoistFeatured<T extends { id: string }>(rows: readonly T[]): T[] {
+  return hoistWhere(rows, isFeaturedFirm)
+}
+
+/** `hoistFeatured` for any list of featured ids; the Body Shops Directory has its own. */
+export function hoistWhere<T extends { id: string }>(
+  rows: readonly T[],
+  isFeatured: (id: string) => boolean
+): T[] {
   if (rows.length === 0) return []
   const featured: T[] = []
   const rest: T[] = []
   for (const row of rows) {
-    if (isFeaturedFirm(row.id)) featured.push(row)
+    if (isFeatured(row.id)) featured.push(row)
     else rest.push(row)
   }
   return featured.length > 0 ? [...featured, ...rest] : [...rows]

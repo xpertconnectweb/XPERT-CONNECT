@@ -2,6 +2,7 @@ import 'server-only'
 import shops from '@/data/body-shops.json'
 import type { BodyShopContact, BodyShopListing, BodyShopState } from '@/types/body-shops'
 import { BODY_SHOP_STATES, INDEPENDENT, countyKey, isBodyShopState } from '@/lib/body-shop-meta'
+import { isFeaturedBodyShop } from '@/lib/body-shop-featured'
 
 /**
  * The Body Shops Directory's data.
@@ -110,7 +111,8 @@ function hash(text: string): number {
  * Independents alternate with chains, because six in ten shops are
  * independent and a sample of nine chain locations would misdescribe the
  * directory. The states alternate two to one, roughly their share.
- * Within that, each pick prefers a city not yet shown.
+ * Within that, each pick prefers a city not yet shown. The featured
+ * shops (`body-shop-featured.ts`) come first.
  */
 export function pickBodyShopShowcase(
   listings: readonly BodyShopListing[],
@@ -124,7 +126,17 @@ export function pickBodyShopShowcase(
   const statePattern: BodyShopState[] = ['FL', 'MN', 'FL']
   let chainAt = 0
 
-  for (let slot = 0; chosen.length < n && slot < n * 4; slot++) {
+  // The featured shops lead, and each takes the place of one slot of the
+  // pattern below, so the sample still alternates around them.
+  for (const s of ordered) {
+    if (chosen.length >= n) return chosen
+    if (!isFeaturedBodyShop(s.id)) continue
+    chosen.push(s)
+    taken.add(s.id)
+    seenCity.add(`${s.state}|${s.city}`)
+  }
+
+  for (let slot = chosen.length; chosen.length < n && slot < n * 4; slot++) {
     const wantChain = slot % 2 === 1 && chains.length > 0
     const kind = wantChain ? chains[chainAt++ % chains.length] : INDEPENDENT
     const state = statePattern[slot % statePattern.length]
