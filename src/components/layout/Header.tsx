@@ -28,6 +28,12 @@ export function Header() {
    */
   const pathname = usePathname()
   const solid = isScrolled || pathname !== '/'
+  /**
+   * The home page opens with an announcement bar above the nav row, after
+   * the reference the client sent on 2026-12-01 ("Now also serving …").
+   * It folds away once the visitor scrolls, so the solid header stays slim.
+   */
+  const showAnnouncement = pathname === '/' && !isScrolled
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const ticking = useRef(false)
 
@@ -76,6 +82,19 @@ export function Header() {
       >
         Skip to content
       </a>
+      {pathname === '/' && (
+        <div
+          className={cn(
+            'overflow-hidden bg-[#0a1322] transition-all duration-500',
+            showAnnouncement ? 'max-h-9 border-b border-white/10 opacity-100' : 'max-h-0 opacity-0'
+          )}
+          aria-hidden={!showAnnouncement}
+        >
+          <p className="flex h-9 items-center justify-center px-4 text-[13px] font-medium text-white/85">
+            Now also serving&nbsp;<span className="font-semibold text-gold-light">Minnesota</span>
+          </p>
+        </div>
+      )}
       <div className="container mx-auto px-4">
         <div className="grid h-20 lg:h-24 items-center grid-cols-[auto_1fr_auto]">
           {/* Logo */}
@@ -172,7 +191,7 @@ export function Header() {
       <div
         id="mobile-menu"
         className={cn(
-          'absolute left-0 right-0 top-20 lg:top-24 bg-white shadow-xl transition-all duration-300 xl:hidden rounded-b-2xl overflow-hidden',
+          'absolute left-0 right-0 top-full bg-white shadow-xl transition-all duration-300 xl:hidden rounded-b-2xl overflow-hidden',
           isMobileMenuOpen
             ? 'opacity-100 visible translate-y-0'
             : 'opacity-0 invisible -translate-y-4'

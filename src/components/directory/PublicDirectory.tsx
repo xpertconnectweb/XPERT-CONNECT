@@ -499,7 +499,7 @@ export function PublicDirectory({
     if (!near) return null
     // The heading directly above already says "No firms in X"; repeating
     // it here just makes the page say the same sentence twice.
-    return `The nearest are in ${near.city}, ${near.miles.toFixed(0)} mi away — ${near.count} ${
+    return `The nearest ${near.count === 1 ? 'is' : 'are'} in ${near.city}, ${near.miles.toFixed(0)} mi away: ${near.count} ${
       near.count === 1 ? 'firm' : 'firms'
     }.`
   })()
@@ -527,7 +527,7 @@ export function PublicDirectory({
             </h3>
             <p className="text-sm text-gray-500 mt-1">
               Search {total.toLocaleString('en-US')} firms by name, city, county or
-              practice area — then request their contact information.
+              practice area, then request their contact information.
             </p>
           </div>
           <SmartSearchBox
@@ -652,7 +652,7 @@ export function PublicDirectory({
             className="border-b border-gray-100 bg-gray-50/60 px-5 py-2.5 text-xs text-gray-500"
             data-testid="public-directory-sample-note"
           >
-            A sample of {total.toLocaleString('en-US')} firms — search to see them all.
+            A sample of {total.toLocaleString('en-US')} firms. Search to see them all.
           </p>
         )}
 

@@ -104,7 +104,7 @@ export function DirectoryBanner({
       icon={Scale}
       eyebrow="Florida · Free · No sign-up"
       title="Lawyers Directory"
-      description="Every kind of attorney in Florida, in one place — family, accident, criminal, immigration, estate, business and more. Search by firm, city or county, then request their contact information. No account needed."
+      description="Every kind of attorney in Florida in one place: family, accident, criminal, immigration, estate, business and more. Search by firm, city or county, then request their contact information. No account needed."
       stats={[
         { value: count(total), label: 'Law firms' },
         { value: count(areaCount), label: 'Practice areas' },
@@ -133,7 +133,7 @@ export function BodyShopBanner({
       icon={Car}
       eyebrow="Florida & Minnesota · Free · No sign-up"
       title="Body Shops Directory"
-      description="Collision, auto body and paint shops in Florida and Minnesota — independent shops and the major chains, each one verified against an official source. Search by shop, city or county, then request their contact information. No account needed."
+      description="Collision, auto body and paint shops in Florida and Minnesota, from independent shops to the major chains, each one verified against an official source. Search by shop, city or county, then request their contact information. No account needed."
       stats={[
         { value: count(total), label: 'Body shops' },
         { value: count(stateCount), label: 'States' },

@@ -15,17 +15,18 @@ export interface SiteSettings {
 }
 
 export interface HeroData {
-  badge: string
-  headlineLine1: string
+  eyebrow: string
+  /** The headline is lead + italic gold accent + tail. */
+  headlineLead: string
   headlineAccent: string
-  headlineLine3: string
+  headlineTail: string
   subtitle: string
   disclaimer: string
   ctaPrimaryText: string
   ctaPrimaryHref: string
   ctaSecondaryText: string
   ctaSecondaryHref: string
-  trustBadges: { text: string }[]
+  specialties: string[]
 }
 
 export interface AboutData {
