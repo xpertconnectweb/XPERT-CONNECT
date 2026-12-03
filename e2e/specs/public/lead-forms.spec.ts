@@ -1,6 +1,6 @@
 import { test, expect } from '../../fixtures/factories'
 import { createServiceClient } from '../../helpers/supabase-admin'
-import { makeNamespace } from '../../helpers/namespace'
+import { makeNamespace, resendTestAddress } from '../../helpers/namespace'
 
 /**
  * The public forms that leave a `contacts` row: "Request access" on
@@ -16,7 +16,7 @@ import { makeNamespace } from '../../helpers/namespace'
 test('a firm requests access to the attorney portal and admin sees the row', async ({ page }, testInfo) => {
   const ns = makeNamespace(testInfo)
   const name = `${ns}visitor`
-  const email = `${ns}contact@e2e.test`
+  const email = resendTestAddress()
   const phone = '5615550199'
 
   await page.goto('/for-attorneys#request-access')

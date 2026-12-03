@@ -1,7 +1,7 @@
 import { test, expect } from '../../fixtures/factories'
 import type { Page } from '@playwright/test'
 import { createServiceClient } from '../../helpers/supabase-admin'
-import { makeNamespace } from '../../helpers/namespace'
+import { makeNamespace, resendTestAddress } from '../../helpers/namespace'
 
 /**
  * The attorney-portal redesign (client design of 2026-12-03), end to end:
@@ -108,7 +108,7 @@ test.describe('desktop', () => {
 
   test('a provider applies to be listed and admin sees the row', async ({ page }, testInfo) => {
     const ns = makeNamespace(testInfo)
-    const email = `${ns}apply@e2e.test`
+    const email = resendTestAddress()
     await page.goto('/for-providers')
     await page.getByRole('link', { name: 'Apply to be listed' }).click()
     const form = page.locator('#apply form')
