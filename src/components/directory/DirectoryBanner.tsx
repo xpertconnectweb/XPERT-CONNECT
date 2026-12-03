@@ -15,7 +15,7 @@ import { COMPANY_EMAIL } from '@/lib/constants'
  * `as` exists only so a directory's page gets the single <h1> it should
  * have and the landing sections stay at <h2> beneath the hero's.
  */
-function DirectoryMasthead({
+export function DirectoryMasthead({
   as: Heading = 'h2',
   icon: Icon,
   eyebrow,
@@ -190,6 +190,28 @@ export function BodyShopDisclaimer() {
       Xpert Connect.{' '}
       <a
         href={`mailto:${COMPANY_EMAIL}?subject=Body%20Shops%20Directory%20listing%20correction`}
+        className={disclaimerLink}
+      >
+        Report an error or request removal
+      </a>
+      .
+    </p>
+  )
+}
+
+/**
+ * The four professional directories' version (experts, nurse record
+ * reviewers, realtors, insurance agents). Compiled from public sources like
+ * the other two, so it names them, disclaims endorsement and gives a way out.
+ */
+export function ProDisclaimer({ label, sources }: { label: string; sources: string }) {
+  return (
+    <p className="text-xs leading-relaxed text-gray-500">
+      This directory is compiled from publicly available information: {sources}. A listing does not imply
+      endorsement, affiliation, or any relationship between the listed business and Xpert Connect. Xpert Connect is a
+      directory, is not a law firm and does not provide legal or medical advice.{' '}
+      <a
+        href={`mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(`${label} directory listing correction`)}`}
         className={disclaimerLink}
       >
         Report an error or request removal

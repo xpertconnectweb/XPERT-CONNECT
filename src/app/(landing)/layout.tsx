@@ -1,6 +1,5 @@
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { FloatingButton } from '@/components/ui/FloatingButton'
 
 export default function LandingLayout({
   children,
@@ -14,7 +13,8 @@ export default function LandingLayout({
         {children}
       </main>
       <Footer />
-      <FloatingButton />
+      {/* No floating "Call Now" pill since the attorney-portal redesign
+          (2026-12-03): the phone is a link in the header and the footer. */}
     </>
   )
 }

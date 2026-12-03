@@ -1,28 +1,25 @@
 import { Hero } from '@/components/sections/Hero'
-import { LawyersDirectory } from '@/components/sections/LawyersDirectory'
-import { BodyShopsDirectory } from '@/components/sections/BodyShopsDirectory'
-import { About } from '@/components/sections/About'
-import { Services } from '@/components/sections/Services'
-import { HowItWorks } from '@/components/sections/HowItWorks'
-import { Contact } from '@/components/sections/Contact'
-import { Benefits } from '@/components/sections/Benefits'
+import { PortalHowItWorks } from '@/components/sections/PortalHowItWorks'
+import { AudienceCards } from '@/components/sections/AudienceCards'
 
 export const revalidate = 60
 
+/**
+ * The home page, as the client's attorney-portal design (2026-12-03) lays it
+ * out: the hero, How It Works and the two audience cards.
+ *
+ * The sections that spoke to accident victims (About, Services, Benefits,
+ * the "Been in an accident?" form) and the two directory previews left the
+ * page with that redesign, by the user's decision. Their components are
+ * still in src/components/sections; the directories are one click away
+ * under "Directory" in the header.
+ */
 export default function Home() {
   return (
     <>
       <Hero />
-      {/* Directly under the hero: the client asked for the directory to be
-          "todo al frente". */}
-      <LawyersDirectory />
-      {/* Right under the lawyers, as its own block (client request, 2026-11-09). */}
-      <BodyShopsDirectory />
-      <About />
-      <Services />
-      <HowItWorks />
-      <Benefits />
-      <Contact />
+      <PortalHowItWorks />
+      <AudienceCards />
     </>
   )
 }

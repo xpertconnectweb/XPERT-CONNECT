@@ -26,7 +26,8 @@ export interface HeroData {
   ctaPrimaryHref: string
   ctaSecondaryText: string
   ctaSecondaryHref: string
-  specialties: string[]
+  /** One short line under the buttons ("Free attorney portal"). */
+  note: string
 }
 
 export interface AboutData {

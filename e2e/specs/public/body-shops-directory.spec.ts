@@ -35,65 +35,25 @@ async function openFullPage(page: Page, path = '/body-shops') {
   await expect(count(page)).toHaveAttribute('data-state', 'results', { timeout: 15_000 })
 }
 
-test('the landing page shows a populated Body Shops Directory under the lawyers one', async ({
-  page,
-}) => {
-  const res = await page.goto('/')
+/**
+ * Since the attorney-portal redesign (2026-12-03) the home page no longer
+ * carries the directory blocks: the body shops are a category of the
+ * Directory hub, and /body-shops is their list.
+ */
+test('the directory hub lists Body Shops with its live count and a sample', async ({ page, request }) => {
+  const all = await feed(request)
+  const res = await page.goto('/directory')
   expect(res?.status()).toBe(200)
 
-  const lawyers = page.getByRole('heading', { name: 'Lawyers Directory', exact: true })
-  const shops = page.getByRole('heading', { name: 'Body Shops Directory', exact: true })
-  await expect(lawyers).toBeVisible()
-  await expect(shops).toBeVisible()
-  // Its own block, after the lawyers one.
-  const [lawyersY, shopsY] = await Promise.all([
-    lawyers.evaluate((el) => el.getBoundingClientRect().top + window.scrollY),
-    shops.evaluate((el) => el.getBoundingClientRect().top + window.scrollY),
-  ])
-  expect(shopsY).toBeGreaterThan(lawyersY)
+  const card = page.getByRole('link', { name: /Body Shops/ }).filter({ hasText: 'Browse' })
+  await expect(card).toContainText(`${all.length.toLocaleString('en-US')} shops`)
 
-  const section = page.locator('#body-shops')
-  const cards = section.getByTestId('practice-area-card')
-  expect(await cards.count()).toBeGreaterThanOrEqual(4)
-  await expect(cards.first()).toContainText('Independent')
-  await expect(cards.first()).toContainText(/\d+ shops?/)
-
-  // Nine rows at rest, each with the form and no phone.
-  const rows = section.getByTestId('body-shop-row')
-  await expect(rows).toHaveCount(9)
-  await expect(rows.first().getByTestId('firm-request-info')).toBeVisible()
-  await expect(section.locator('a[href^="tel:"]')).toHaveCount(0)
-  await expect(section.getByTestId('body-shop-view-all')).toHaveText(/View all [\d,]+ body shops/)
-})
-
-test('the landing block keeps its sample after the corpus lands, and fetches it once', async ({
-  page,
-}) => {
-  let calls = 0
-  await page.route('**/api/public/body-shops', async (route) => {
-    calls += 1
-    await route.continue()
-  })
-
-  await page.goto('/')
-  const section = page.locator('#body-shops')
-  await expect(section.getByTestId('body-shop-sample-note')).toBeVisible()
-
-  // The idle callback fetches it without any interaction…
-  await expect.poll(() => calls, { timeout: 10_000 }).toBe(1)
-  // …and with no search, the deliberate sample stays rather than becoming
-  // "all shops in ZIP order".
-  await page.waitForTimeout(500)
-  await expect(section.getByTestId('body-shop-sample-note')).toBeVisible()
-  await expect(section.getByTestId('body-shop-row')).toHaveCount(9)
-
-  // A search answers from the whole corpus, and no trigger refetches.
-  await section.getByTestId('body-shop-search-input').fill('Minneapolis')
-  await expect(count(page)).toHaveAttribute('data-state', 'results')
-  await expect(section.getByTestId('body-shop-row').first()).toContainText('Minneapolis, MN')
-  await section.getByTestId('practice-area-card').first().click()
-  await page.waitForTimeout(300)
-  expect(calls).toBe(1)
+  await page.getByRole('button', { name: /^Body Shops/ }).click()
+  await expect(page.getByRole('heading', { name: 'Body Shops in Florida' })).toBeVisible()
+  const results = page.getByTestId('hub-result')
+  await expect(results).toHaveCount(6)
+  await expect(results.first().getByRole('button', { name: 'Get information' })).toBeVisible()
+  await expect(page.locator('#results a[href^="tel:"]')).toHaveCount(0)
 })
 
 test('the public feed ships name and place only, from both states', async ({ request }) => {
@@ -216,8 +176,8 @@ test('"Get information" asks for name, phone and email, then shows the shop cont
   expect(posted).toMatchObject({ name: 'E2E Visitor', phone: '(305) 555-0199', email: 'visitor@e2e.test' })
 })
 
-test('the directory carries its disclaimer on both surfaces', async ({ page }) => {
-  for (const path of ['/', '/body-shops']) {
+test('the directory carries its disclaimer', async ({ page }) => {
+  for (const path of ['/body-shops']) {
     await page.goto(path)
     // The removal link is the body shops' own, not the lawyers' one.
     const removal = page.locator('a[href*="Body%20Shops%20Directory%20listing%20correction"]')
@@ -230,32 +190,38 @@ test('the directory carries its disclaimer on both surfaces', async ({ page }) =
 })
 
 test('the header reaches the directory, on desktop and from the menu', async ({ page }) => {
-  // Desktop: the full nav.
+  // Desktop: Directory is a menu of the six categories.
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
-  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Body Shops' }).click()
+  const primary = page.getByRole('navigation', { name: 'Primary' })
+  await primary.getByRole('button', { name: 'Directory' }).click()
+  await primary.getByRole('link', { name: 'Body Shops' }).click()
   await expect(page).toHaveURL(/\/body-shops$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Body Shops Directory' })).toBeVisible()
 
-  // Below 1280px the nav folds into the menu, which must carry the link.
-  await page.setViewportSize({ width: 1024, height: 800 })
-  await page.goto('/directory')
-  await expect(page.getByRole('navigation', { name: 'Primary' })).toBeHidden()
-  await page.getByRole('button', { name: 'Toggle menu' }).click()
-  await page.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'Body Shops' }).click()
+  // Below 1024px the nav folds into the menu panel, which carries the same list.
+  await page.setViewportSize({ width: 800, height: 900 })
+  await page.goto('/directory/attorneys')
+  await expect(primary).toBeHidden()
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  const mobile = page.getByRole('navigation', { name: 'Mobile' })
+  await mobile.getByRole('button', { name: 'Directory' }).click()
+  await mobile.getByRole('link', { name: 'Body Shops' }).click()
   await expect(page).toHaveURL(/\/body-shops$/)
 })
 
-test('the header is solid at the top of a directory page, not white on white', async ({ page }) => {
-  for (const path of ['/body-shops', '/directory']) {
+test('the header is solid at the top of a directory list, not white on white', async ({ page }) => {
+  for (const path of ['/body-shops', '/directory/attorneys', '/directory/experts']) {
     await page.goto(path)
     const bg = await page.locator('header').evaluate((el) => getComputedStyle(el).backgroundColor)
     expect(bg, path).toBe('rgb(255, 255, 255)')
   }
-  // The home page keeps its transparent header over the dark hero.
-  await page.goto('/')
-  const home = await page.locator('header').evaluate((el) => getComputedStyle(el).backgroundColor)
-  expect(home).toBe('rgba(0, 0, 0, 0)')
+  // The pages that open on a navy hero keep the transparent header.
+  for (const path of ['/', '/directory', '/for-attorneys', '/for-providers']) {
+    await page.goto(path)
+    const bg = await page.locator('header').evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(bg, path).toBe('rgba(0, 0, 0, 0)')
+  }
 })
 
 test('the featured shop leads every Florida list, labelled and not counted', async ({
@@ -265,11 +231,12 @@ test('the featured shop leads every Florida list, labelled and not counted', asy
   const FEATURED = 'Prestige Creations by JA'
   const rows = page.getByTestId('body-shop-row')
 
-  // First of the sample on the landing page.
-  await page.goto('/')
-  const landingFirst = page.locator('#body-shops').getByTestId('body-shop-row').first()
-  await expect(landingFirst).toContainText(FEATURED)
-  await expect(landingFirst.getByTestId('firm-featured-badge')).toBeVisible()
+  // First of the Body Shops sample on the directory hub, labelled.
+  await page.goto('/directory')
+  await page.getByRole('button', { name: /^Body Shops/ }).click()
+  const hubFirst = page.getByTestId('hub-result').first()
+  await expect(hubFirst).toContainText(FEATURED)
+  await expect(hubFirst).toContainText('Featured')
 
   // First of the whole directory, with only one label on the page.
   await openFullPage(page)

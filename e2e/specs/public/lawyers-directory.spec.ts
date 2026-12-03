@@ -12,63 +12,58 @@ import { test, expect } from '../../fixtures/factories'
  * correct signal, not a flaky test.
  */
 
-test('the landing page shows a populated Lawyers Directory to a stranger', async ({ page }) => {
-  const res = await page.goto('/')
+/**
+ * Since the attorney-portal redesign (2026-12-03) the lawyers directory
+ * lives at /directory/attorneys, one category of the Directory hub at
+ * /directory, and the home page no longer carries it.
+ */
+test('the directory hub shows every category and a sample of attorneys to a stranger', async ({ page }) => {
+  const res = await page.goto('/directory')
   expect(res?.status()).toBe(200)
+  await expect(page.getByRole('heading', { level: 1, name: /Find the right professional/ })).toBeVisible()
 
-  // The banner the client asked for, in the words they asked for.
-  await expect(
-    page.getByRole('heading', { name: 'Lawyers Directory', exact: true })
-  ).toBeVisible()
+  // Six categories, each a link to its list.
+  for (const name of ['Attorneys', 'Body Shops', 'Experts', 'Nurse Record Reviewers', 'Realtors', 'Health & Life Insurance Agents']) {
+    await expect(
+      page.getByRole('region', { name: 'Browse by category' }).getByRole('link', { name: new RegExp(name) })
+    ).toBeVisible()
+  }
 
-  // Everything below must be true WITHOUT a single interaction: this is
-  // the screenshot-at-rest requirement, written as an assertion.
-  const cards = page.getByTestId('practice-area-card')
-  expect(await cards.count()).toBeGreaterThanOrEqual(4)
-  // Cards carry live counts over the whole corpus, not zeroes.
-  await expect(cards.first()).toContainText(/\d+ firms?/)
-
-  const rows = page.getByTestId('attorney-row')
-  expect(await rows.count()).toBeGreaterThanOrEqual(5)
-
-  // No number on the row — the client wants visitors to ask for it
-  // through the form, so the row offers that instead.
-  await expect(rows.first().getByTestId('firm-request-info')).toBeVisible()
-  await expect(rows.first().locator('a[href^="tel:"]')).toHaveCount(0)
-
-  await expect(page.getByTestId('public-directory-view-all')).toBeVisible()
+  // At rest, without a single interaction: attorneys first, each with the
+  // form and no phone number.
+  await expect(page.getByRole('heading', { name: 'Attorneys in Florida' })).toBeVisible()
+  const results = page.getByTestId('hub-result')
+  expect(await results.count()).toBeGreaterThanOrEqual(5)
+  await expect(results.first().getByRole('button', { name: 'Get information' })).toBeVisible()
+  await expect(page.locator('#results a[href^="tel:"]')).toHaveCount(0)
 })
 
-test('the corpus stays off the critical path, and is fetched exactly once', async ({ page }) => {
-  /**
-   * The landing page is the site's front door; a thousand firms must
-   * not be on its critical path. What that rule protects is FIRST
-   * PAINT — it never required the corpus to arrive late.
-   *
-   * It used to be enforced as "no request until the visitor scrolls to
-   * the section or touches a control", and the cost showed up in the
-   * one path that matters most: going straight for the search box.
-   * Until the payload landed the index was empty, so typing a city
-   * produced nothing, which reads as a directory that does not contain
-   * it. An idle callback now fires after paint as well, so the
-   * guarantee asserted here is the real one.
-   */
+test('a location search on the hub sorts each category by distance', async ({ page }) => {
+  await page.goto('/directory')
+  await page.getByRole('textbox', { name: 'Location' }).fill('Tampa')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page).toHaveURL(/near=Tampa/)
+  await expect(page.getByRole('heading', { name: 'Attorneys near Tampa, FL' })).toBeVisible({ timeout: 15_000 })
+  const first = page.getByTestId('hub-result').first()
+  await expect(first).toContainText(/\d+\.\d mi from Tampa, FL/)
+})
+
+test('old /directory search links follow the lawyers to /directory/attorneys', async ({ page }) => {
+  await page.goto('/directory?q=Bradenton')
+  await expect(page).toHaveURL(/\/directory\/attorneys\?q=Bradenton/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Lawyers Directory' })).toBeVisible()
+})
+
+test('the corpus is fetched exactly once', async ({ page }) => {
   let calls = 0
   await page.route('**/api/public/lawyers', async (route) => {
     calls += 1
     await route.continue()
   })
 
-  await page.goto('/')
-  await page.getByRole('heading', { name: 'Lawyers Directory', exact: true }).waitFor()
-
-  // The section renders from server-supplied rows, with no corpus.
+  await page.goto('/directory/attorneys')
   await expect(page.getByTestId('attorney-row').first()).toBeVisible()
-  await expect(page.getByTestId('public-directory-sample-note')).toBeVisible()
-
-  // And the fetch does land on its own, without any interaction.
   await expect.poll(() => calls, { timeout: 10_000 }).toBe(1)
-  await expect(page.getByTestId('public-directory-sample-note')).toBeHidden()
 
   // The ref guard means later triggers do not refetch.
   await page.getByTestId('public-directory-search-input').click()
@@ -95,7 +90,7 @@ test('a search typed before the corpus lands is never answered with the sample',
     await route.continue()
   })
 
-  await page.goto('/directory')
+  await page.goto('/directory/attorneys')
   const input = page.getByTestId('public-directory-search-input')
   await input.fill('Bradenton')
 
@@ -114,7 +109,7 @@ test('a search typed before the corpus lands is never answered with the sample',
 })
 
 test('a stranger can search the directory and filter by practice area', async ({ page }) => {
-  await page.goto('/directory')
+  await page.goto('/directory/attorneys')
 
   await expect(page.getByRole('heading', { level: 1, name: 'Lawyers Directory' })).toBeVisible()
 
@@ -206,7 +201,7 @@ test('"Get information" asks for name, phone and email, then shows the firm cont
     })
   })
 
-  await page.goto('/directory')
+  await page.goto('/directory/attorneys')
   await page.getByTestId('attorney-row').first().getByTestId('firm-request-info').click()
 
   const modal = page.getByTestId('info-request-modal')
@@ -230,24 +225,25 @@ test('the directory carries its disclaimer on both surfaces', async ({ page }) =
   // Listing ~900 firms that never opted in, on a site that says it
   // connects you with trusted professionals, reads as an endorsement
   // unless it says otherwise. Florida Bar Rule 4-7 cares about this.
-  for (const path of ['/', '/directory']) {
-    await page.goto(path)
-    await expect(
-      page.getByText(/does not imply endorsement/i).first()
-    ).toBeVisible()
-    await expect(
-      page.getByText(/not a lawyer referral service/i).first()
-    ).toBeVisible()
-  }
+  await page.goto('/directory/attorneys')
+  await expect(page.getByText(/does not imply endorsement/i).first()).toBeVisible()
+  await expect(page.getByText(/not a lawyer referral service/i).first()).toBeVisible()
+  // The hub carries the client's own wording.
+  await page.goto('/directory')
+  await expect(page.getByText(/does not imply endorsement/i).first()).toBeVisible()
 })
 
 test('the header links work from the directory page, not just the home page', async ({ page }) => {
-  // These were bare '#about' hrefs, which resolved against whatever page
-  // was current. That was invisible while '/' was the only page wearing
-  // this header; from /directory they pointed at /directory#about and
-  // went nowhere.
-  await page.goto('/directory')
-  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'About Us' }).click()
-  await expect(page).toHaveURL(/\/#about$/)
-  await expect(page.locator('#about')).toBeVisible()
+  // Hash links must resolve against the home page from anywhere; a bare
+  // '#how-it-works' on /directory/attorneys would go nowhere.
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/directory/attorneys')
+  const primary = page.getByRole('navigation', { name: 'Primary' })
+  await primary.getByRole('link', { name: 'How It Works' }).click()
+  await expect(page).toHaveURL(/\/#how-it-works$/)
+  await expect(page.locator('#how-it-works')).toBeVisible()
+
+  await primary.getByRole('link', { name: 'For Attorneys / Law Firms' }).click()
+  await expect(page).toHaveURL(/\/for-attorneys$/)
+  await expect(page.getByRole('heading', { level: 2, name: 'Log in' })).toBeVisible()
 })

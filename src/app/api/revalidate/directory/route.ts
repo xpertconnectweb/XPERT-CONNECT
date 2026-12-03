@@ -51,6 +51,7 @@ export async function POST(request: NextRequest) {
     // numbers into their HTML, so purge those too.
     revalidatePath('/')
     revalidatePath('/directory')
+    revalidatePath('/directory/attorneys')
 
     return NextResponse.json({ revalidated: true, now: Date.now() })
   } catch (err) {

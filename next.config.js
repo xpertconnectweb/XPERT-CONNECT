@@ -21,6 +21,16 @@ const nextConfig = {
         destination: '/professionals/referrals',
         permanent: false,
       },
+      // /directory was the lawyers directory until the attorney-portal
+      // redesign (2026-12-03) made it the hub of all six categories. A
+      // shared search (`/directory?q=…`, `?area=…`) still means the
+      // lawyers, so it follows them; the query string is carried over.
+      ...['q', 'area', 'county', 'sort', 'show'].map((key) => ({
+        source: '/directory',
+        has: [{ type: 'query', key }],
+        destination: '/directory/attorneys',
+        permanent: false,
+      })),
     ]
   },
   async headers() {

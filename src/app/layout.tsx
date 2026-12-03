@@ -20,9 +20,19 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 }
 
-const defaultTitle = 'Xpert Connect | Been in an Accident? We Can Help'
-const defaultDescription = 'Connect with experienced attorneys and medical clinics after an accident. Free consultation. We are not attorneys - we connect you with trusted professionals who can help.'
-const defaultKeywords = ['accident attorney', 'personal injury', 'medical clinics', 'car accident', 'legal referral', 'injury treatment']
+// Repositioned with the client's attorney-portal design (2026-12-03): the
+// public site now speaks to personal injury attorneys and their staff.
+const defaultTitle = 'Xpert Connect | Find the Closest Professional to Your Client'
+const defaultDescription =
+  'Search Florida professionals by location and specialty, send a request, and track scheduling and MMI status in one portal. A free attorney portal for personal injury attorneys and law firm staff.'
+const defaultKeywords = [
+  'attorney portal',
+  'personal injury attorneys',
+  'medical providers near client',
+  'accident reconstruction experts',
+  'legal nurse consultants',
+  'Florida professional directory',
+]
 
 export function generateMetadata(): Metadata {
   const title = defaultTitle

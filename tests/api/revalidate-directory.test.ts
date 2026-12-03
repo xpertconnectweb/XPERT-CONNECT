@@ -76,6 +76,7 @@ describe('POST /api/revalidate/directory', () => {
     expect(mockedCache.revalidateTag).toHaveBeenCalledWith('lawyer-directory')
     expect(mockedCache.revalidatePath).toHaveBeenCalledWith('/')
     expect(mockedCache.revalidatePath).toHaveBeenCalledWith('/directory')
+    expect(mockedCache.revalidatePath).toHaveBeenCalledWith('/directory/attorneys')
   })
 
   it('returns 500 when revalidation throws', async () => {

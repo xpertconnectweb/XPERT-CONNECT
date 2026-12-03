@@ -4,24 +4,16 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Phone, Mail } from 'lucide-react'
+import {
+  ATTORNEY_LOGIN,
+  DIRECTORY_CATEGORIES,
+  DIRECTORY_DISCLAIMER,
+  PHONE,
+  PRIMARY_NAV,
+} from '@/lib/site-nav'
 
-const quickLinks = [
-  { href: '/#about', label: 'About Us' },
-  { href: '/#services', label: 'Services' },
-  { href: '/#how-it-works', label: 'How It Works' },
-  { href: '/#benefits', label: 'Benefits' },
-  { href: '/#contact', label: 'Contact Us' },
-]
-
-const serviceLinks = [
-  { href: '/directory', label: 'Lawyers Directory' },
-  { href: '/body-shops', label: 'Body Shops Directory' },
-  { href: '/#services', label: 'Legal Services' },
-  { href: '/#services', label: 'Medical Clinics' },
-  { href: '/#services', label: 'Real Estate' },
-  { href: '/#contact', label: 'Free Consultation' },
-]
-
+const siteLinks = [...PRIMARY_NAV, ATTORNEY_LOGIN]
+const directoryLinks = DIRECTORY_CATEGORIES.map(({ href, label }) => ({ href, label }))
 
 export function Footer() {
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
@@ -51,17 +43,14 @@ export function Footer() {
     }
   }
 
-  // data-cta-boundary is what FloatingButton watches: the floating
-  // "Call Now" pill fades out once the footer is on screen, so it stops
-  // sitting on top of the Privacy Policy and SMS Terms links below.
   return (
-    <footer data-cta-boundary className="bg-navy text-white">
+    <footer className="bg-navy text-white">
       {/* Main Footer */}
       <div className="container mx-auto px-4 py-16 lg:py-20">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
-          <div className="lg:col-span-4">
-            <Link href="/" className="inline-block mb-6" aria-label="Xpert Connect — home">
+          <div className="lg:col-span-3">
+            <Link href="/" className="inline-block mb-6" aria-label="Xpert Connect, home">
               <Image
                 src="/images/logo.png"
                 alt="Xpert Connect"
@@ -77,9 +66,9 @@ export function Footer() {
 
             {/* Contact Info */}
             <div className="space-y-3">
-              <a href="tel:+18449737866" className="flex items-center gap-3 text-white/80 hover:text-gold transition-colors">
+              <a href={PHONE.href} className="flex items-center gap-3 text-white/80 hover:text-gold transition-colors">
                 <Phone className="h-4 w-4" />
-                <span>1-844-XPERT-NOW</span>
+                <span>{PHONE.label}</span>
               </a>
               <a href="mailto:xpertconnect.web@gmail.com" className="flex items-center gap-3 text-white/80 hover:text-gold transition-colors">
                 <Mail className="h-4 w-4" />
@@ -89,12 +78,12 @@ export function Footer() {
           </div>
 
           {/* Quick Links */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <h4 className="font-heading text-sm font-bold uppercase tracking-wider text-white mb-6">
-              Quick Links
+              Xpert Connect
             </h4>
             <ul className="space-y-3">
-              {quickLinks.map((link) => (
+              {siteLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
@@ -107,13 +96,13 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Services */}
-          <div className="lg:col-span-2">
+          {/* Directory */}
+          <div className="lg:col-span-3">
             <h4 className="font-heading text-sm font-bold uppercase tracking-wider text-white mb-6">
-              Services
+              <Link href="/directory" className="hover:text-gold transition-colors">Directory</Link>
             </h4>
             <ul className="space-y-3">
-              {serviceLinks.map((link) => (
+              {directoryLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
@@ -127,7 +116,7 @@ export function Footer() {
           </div>
 
           {/* Newsletter */}
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <h4 className="font-heading text-sm font-bold uppercase tracking-wider text-white mb-6">
               Stay Updated
             </h4>
@@ -166,8 +155,10 @@ export function Footer() {
       {/* Disclaimer Bar */}
       <div className="border-t border-white/10">
         <div className="container mx-auto px-4 py-6">
-          <p className="text-center text-sm text-white/70 italic">
-            We are not attorneys and do not provide legal advice. We connect you with licensed professionals in our network.
+          {/* The client's wording, from the attorney-portal design (2026-12-03). */}
+          <p className="mx-auto max-w-4xl text-center text-sm leading-relaxed text-white/70">
+            {DIRECTORY_DISCLAIMER} Flat-fee listings, no referral fees. Listing in the directory is not a
+            guarantee of results or an endorsement of any provider&apos;s services.
           </p>
           <p className="mt-2 text-center text-xs text-white/70">
             Locations: Florida and Minnesota

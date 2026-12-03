@@ -104,7 +104,7 @@ export function PublicDirectory({
   total,
   catalog,
   mode = 'full',
-  viewAllHref = '/directory',
+  viewAllHref = '/directory/attorneys',
   initialState,
 }: PublicDirectoryProps) {
   const [firms, setFirms] = useState<DirectoryListing[] | null>(null)

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 const rows = (p: import('@playwright/test').Page) => p.getByTestId('attorney-row')
 
 test('the featured firm leads the list at rest', async ({ page }) => {
-  await page.goto('/directory')
+  await page.goto('/directory/attorneys')
   await expect(page.getByTestId('public-directory-count')).toHaveAttribute(
     'data-state',
     'results'
@@ -14,7 +14,7 @@ test('the featured firm leads the list at rest', async ({ page }) => {
 })
 
 test('the featured firm leads Personal Injury', async ({ page }) => {
-  await page.goto('/directory?area=Personal%20Injury')
+  await page.goto('/directory/attorneys?area=Personal%20Injury')
   await expect(page.getByTestId('public-directory-count')).toHaveAttribute(
     'data-state',
     'results'
@@ -24,7 +24,7 @@ test('the featured firm leads Personal Injury', async ({ page }) => {
 })
 
 test('the featured firm findable by name and by city', async ({ page }) => {
-  await page.goto('/directory')
+  await page.goto('/directory/attorneys')
   const count = page.getByTestId('public-directory-count')
   await expect(count).toHaveAttribute('data-state', 'results')
   const input = page.getByTestId('public-directory-search-input')
@@ -45,7 +45,7 @@ test('the featured firm findable by name and by city', async ({ page }) => {
 })
 
 test('the featured firm pinned even where it does not belong, and labelled', async ({ page }) => {
-  await page.goto('/directory?q=Miami')
+  await page.goto('/directory/attorneys?q=Miami')
   const count = page.getByTestId('public-directory-count')
   await expect(count).toHaveAttribute('data-state', 'results')
 
@@ -59,8 +59,9 @@ test('the featured firm pinned even where it does not belong, and labelled', asy
   await expect(rows(page).nth(1)).toContainText('Miami')
 })
 
-test('the featured firm on the landing block too', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('heading', { name: 'Lawyers Directory', exact: true }).scrollIntoViewIfNeeded()
-  await expect(rows(page).first()).toContainText('CZAIA LAW')
+test('the featured firm leads the attorneys sample on the directory hub too', async ({ page }) => {
+  await page.goto('/directory')
+  const first = page.getByTestId('hub-result').first()
+  await expect(first).toContainText('CZAIA LAW')
+  await expect(first).toContainText('Featured')
 })
