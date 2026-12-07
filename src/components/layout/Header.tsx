@@ -181,7 +181,7 @@ function NavItem({ href, label, solid, active }: { href: string; label: string; 
       href={href}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'relative block whitespace-nowrap px-3 py-2 font-heading text-sm font-semibold transition-colors xl:px-4',
+        'relative block whitespace-nowrap px-3 py-2 font-heading text-sm font-medium transition-colors xl:px-4',
         'after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-gold after:transition-opacity xl:after:inset-x-4',
         active ? 'after:opacity-100' : 'after:opacity-0',
         solid
@@ -267,7 +267,7 @@ function DirectoryMenu({ solid, active }: { solid: boolean; active: boolean }) {
           setOpen((v) => !v)
         }}
         className={cn(
-          'relative flex items-center gap-1 whitespace-nowrap px-3 py-2 font-heading text-sm font-semibold transition-colors xl:px-4',
+          'relative flex items-center gap-1 whitespace-nowrap px-3 py-2 font-heading text-sm font-medium transition-colors xl:px-4',
           'after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-gold after:transition-opacity xl:after:inset-x-4',
           active || open ? 'after:opacity-100' : 'after:opacity-0',
           solid
