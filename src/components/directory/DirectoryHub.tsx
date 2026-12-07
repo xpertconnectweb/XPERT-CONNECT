@@ -5,13 +5,12 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { ArrowRight, Crosshair, Loader2, MapPin, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { display } from '@/lib/fonts'
 import { countyLabel } from '@/lib/counties'
 import { resolveFloridaLocation, type ResolvedPlace } from '@/lib/places/resolve'
 import { DIRECTORY_CATEGORIES, type DirectoryCategoryId } from '@/lib/site-nav'
 import { PRO_CATEGORIES, isProCategory } from '@/lib/pro-categories'
 import type { HubItem, HubResults } from '@/lib/nearby'
-import { buttonClass } from '@/components/marketing/primitives'
+import { buttonClass, fieldClass, labelClass } from '@/components/marketing/primitives'
 import { InfoRequestModal } from './InfoRequestModal'
 import type { FirmRowData } from './FirmRow'
 import { CATEGORY_ICON } from './pro-meta'
@@ -98,11 +97,11 @@ export function HubSearch() {
       onSubmit={onSubmit}
       role="search"
       aria-label="Search the directory by location"
-      className="rounded-2xl bg-white p-5 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.6)] sm:p-6"
+      className="relative rounded-3xl bg-white p-5 shadow-float sm:p-7"
     >
       <div className="grid gap-4 md:grid-cols-[1fr_13rem_auto] md:items-end">
         <div>
-          <label htmlFor="hub-location" className="mb-2 block font-heading text-[11px] font-bold uppercase tracking-[0.16em] text-navy/80">
+          <label htmlFor="hub-location" className={labelClass}>
             Location
           </label>
           <div className="relative">
@@ -115,19 +114,19 @@ export function HubSearch() {
               autoComplete="postal-code"
               aria-invalid={Boolean(error)}
               aria-describedby={error ? 'hub-location-error' : undefined}
-              className="block h-12 w-full rounded-[3px] border border-gray-300 bg-white pl-10 pr-4 text-[15px] text-navy placeholder:text-gray-400 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+              className={cn(fieldClass, 'pl-10')}
             />
           </div>
         </div>
         <div>
-          <label htmlFor="hub-distance" className="mb-2 block font-heading text-[11px] font-bold uppercase tracking-[0.16em] text-navy/80">
+          <label htmlFor="hub-distance" className={labelClass}>
             Distance
           </label>
           <select
             id="hub-distance"
             value={miles}
             onChange={(e) => setMiles(Number(e.target.value))}
-            className="block h-12 w-full rounded-[3px] border border-gray-300 bg-white px-3 text-[15px] text-navy focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+            className={cn(fieldClass, 'px-3')}
           >
             {DISTANCES.map((d) => (
               <option key={d} value={d}>
@@ -146,7 +145,7 @@ export function HubSearch() {
           type="button"
           onClick={useMyLocation}
           disabled={locating}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-gold-dark underline underline-offset-4 hover:text-navy disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-full bg-gold/10 px-3.5 py-1.5 text-sm font-semibold text-gold-dark transition-colors hover:bg-gold/20 hover:text-navy disabled:opacity-60"
         >
           {locating ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Crosshair className="h-3.5 w-3.5" aria-hidden />}
           Use my current location
@@ -243,7 +242,7 @@ export function HubResults({ sample }: { sample: HubResults }) {
     <div>
       <div className="mb-8 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 className={cn(display.className, 'text-[2rem] font-normal leading-tight text-navy sm:text-[2.4rem] lg:text-[2.7rem]')}>
+          <h2 className="font-heading text-3xl font-bold leading-tight tracking-tight text-navy md:text-4xl lg:text-[2.75rem]">
             {category.label} {searching && place ? `near ${place.label}` : 'in Florida'}
           </h2>
           <p className="mt-2 text-gray-500" aria-live="polite">
@@ -258,7 +257,7 @@ export function HubResults({ sample }: { sample: HubResults }) {
         </div>
         <Link
           href={viewAllHref}
-          className="inline-flex shrink-0 items-center gap-2 font-heading text-[13px] font-bold uppercase tracking-[0.14em] text-gold-dark hover:text-navy"
+          className="group inline-flex shrink-0 items-center gap-2 font-heading text-[13px] font-bold uppercase tracking-[0.12em] text-gold-dark transition-all duration-300 hover:gap-3 hover:text-navy"
         >
           View all {category.label.toLowerCase()}
           <ArrowRight className="h-4 w-4" aria-hidden />
@@ -266,7 +265,7 @@ export function HubResults({ sample }: { sample: HubResults }) {
       </div>
 
       {/* Category tabs. Buttons that filter the list below, with counts. */}
-      <div className="-mx-6 mb-8 overflow-x-auto px-6 sm:mx-0 sm:px-0" role="group" aria-label="Category">
+      <div className="-mx-6 mb-8 overflow-x-auto px-6 py-2 sm:mx-0 sm:px-1" role="group" aria-label="Category">
         <div className="flex min-w-max gap-2">
           {DIRECTORY_CATEGORIES.map((c) => {
             const on = c.id === tab
@@ -278,13 +277,15 @@ export function HubResults({ sample }: { sample: HubResults }) {
                 aria-pressed={on}
                 onClick={() => setTab(c.id)}
                 className={cn(
-                  'inline-flex items-center gap-2 whitespace-nowrap rounded-[3px] border px-4 py-2.5 font-heading text-[12px] font-bold uppercase tracking-[0.12em] transition-colors',
-                  on ? 'border-navy bg-navy text-white' : 'border-gray-300 bg-white text-navy hover:border-navy'
+                  'inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 font-heading text-[12px] font-bold uppercase tracking-[0.1em] transition-all duration-300',
+                  on
+                    ? 'bg-navy text-white shadow-lg shadow-navy/25'
+                    : 'bg-white text-navy shadow-sm ring-1 ring-inset ring-gray-200 hover:-translate-y-0.5 hover:shadow-md hover:ring-gold'
                 )}
               >
                 {c.tab}
                 {typeof n === 'number' && (
-                  <span className={cn('rounded-full px-1.5 py-0.5 text-[10px] tracking-normal', on ? 'bg-white/15' : 'bg-gray-100 text-gray-500')}>
+                  <span className={cn('rounded-full px-1.5 py-0.5 text-[10px] tracking-normal', on ? 'bg-gold text-navy-dark' : 'bg-gray-100 text-gray-500')}>
                     {n.toLocaleString('en-US')}
                   </span>
                 )}
@@ -295,13 +296,13 @@ export function HubResults({ sample }: { sample: HubResults }) {
       </div>
 
       {error ? (
-        <p className="rounded-2xl border border-red-100 bg-white p-8 text-center text-sm text-red-600">{error}</p>
+        <p className="rounded-3xl border border-red-100 bg-white p-8 text-center text-sm text-red-600">{error}</p>
       ) : searching && (loading || !results) ? (
-        <div className="flex items-center justify-center rounded-2xl border border-gray-100 bg-white py-20">
+        <div className="flex items-center justify-center rounded-3xl bg-white py-20 shadow-lift ring-1 ring-navy/[0.04]">
           <Loader2 className="h-7 w-7 animate-spin text-gold" aria-hidden />
         </div>
       ) : !current || current.items.length === 0 ? (
-        <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center shadow-card">
+        <div className="rounded-3xl bg-white p-10 text-center shadow-lift ring-1 ring-navy/[0.04]">
           <Icon className="mx-auto mb-4 h-8 w-8 text-gold-dark" aria-hidden />
           <p className="mb-2 font-heading text-lg font-bold text-navy">
             {searching && place
@@ -321,9 +322,10 @@ export function HubResults({ sample }: { sample: HubResults }) {
         </div>
       ) : (
         <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {current.items.map((item) => (
+          {current.items.map((item, index) => (
             <ResultCard
-              key={item.id}
+              key={`${tab}-${item.id}`}
+              index={index}
               item={item}
               placeLabel={place?.label}
               onInfo={() =>
@@ -349,27 +351,45 @@ export function HubResults({ sample }: { sample: HubResults }) {
   )
 }
 
-function ResultCard({ item, placeLabel, onInfo }: { item: HubItem; placeLabel?: string; onInfo: () => void }) {
+function ResultCard({ item, placeLabel, onInfo, index }: { item: HubItem; placeLabel?: string; onInfo: () => void; index: number }) {
   const where = [item.city, item.county ? countyLabel(item.county) : ''].filter(Boolean).join(', ')
+  const Icon = CATEGORY_ICON[item.category]
   return (
-    <li className="flex flex-col rounded-2xl border border-gray-100 bg-white p-6 shadow-card" data-testid="hub-result">
-      {item.featured && (
-        <span className="mb-3 self-start rounded-full bg-gold/15 px-2.5 py-0.5 font-heading text-[10px] font-bold uppercase tracking-[0.16em] text-gold-dark">
-          Featured
+    <li
+      className="group relative flex animate-fade-up flex-col overflow-hidden rounded-3xl bg-white p-6 shadow-lift ring-1 ring-navy/[0.04] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lift-hover lg:p-7"
+      style={{ animationDelay: `${index * 60}ms` }}
+      data-testid="hub-result"
+    >
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-gold to-gold-light transition-transform duration-500 group-hover:scale-x-100" />
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <span
+          aria-hidden
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-gold-dark transition-all duration-300 group-hover:bg-navy group-hover:text-gold-light"
+        >
+          <Icon className="h-5 w-5" />
         </span>
-      )}
-      <h3 className={cn(display.className, 'mb-2 text-[1.45rem] font-normal leading-tight text-navy')}>{item.name}</h3>
+        <span className="flex flex-wrap justify-end gap-1.5">
+          {item.featured && (
+            <span className="rounded-full bg-gradient-to-r from-gold to-gold-dark px-2.5 py-1 font-heading text-[10px] font-bold uppercase tracking-[0.12em] text-white shadow-sm">
+              Featured
+            </span>
+          )}
+        </span>
+      </div>
+      <h3 className="mb-1.5 font-heading text-lg font-bold leading-snug text-navy">{item.name}</h3>
       <p className="text-sm text-gray-500">{where}</p>
       {typeof item.miles === 'number' && (
-        <p className="mt-1 text-sm font-semibold text-navy">
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-navy">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-gold-dark" aria-hidden />
           {item.miles.toFixed(1)} mi{placeLabel && placeLabel !== 'your location' ? ` from ${placeLabel}` : ' away'}
         </p>
       )}
-      <span className="mb-6 mt-4 self-start border border-gold/50 px-2.5 py-1 font-heading text-[10px] font-bold uppercase tracking-[0.16em] text-gold-dark">
+      <span className="mb-6 mt-4 self-start rounded-full bg-gold/10 px-3 py-1 font-heading text-[10px] font-bold uppercase tracking-[0.12em] text-gold-dark">
         {item.tag}
       </span>
-      <button type="button" onClick={onInfo} className={buttonClass('navy', 'mt-auto self-start')}>
+      <button type="button" onClick={onInfo} className={buttonClass('navy', 'mt-auto min-h-[2.75rem] self-start px-5 text-[12px]')}>
         Get information
+        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" aria-hidden />
       </button>
     </li>
   )

@@ -247,6 +247,47 @@ test.describe('desktop', () => {
     expect(data?.message).toMatch(/realtors-\d{5}-/)
   })
 
+  // 2026-12-07: the client asked for the site's own typeface and for pages
+  // that respond. Both are things a redesign can quietly lose again.
+  test('every page headline is set in the site typeface, not a serif', async ({ page }) => {
+    for (const path of ['/', '/for-attorneys', '/for-providers', '/directory']) {
+      await page.goto(path)
+      const family = await page.getByRole('heading', { level: 1 }).evaluate((el) => getComputedStyle(el).fontFamily)
+      expect(family, path).toMatch(/Montserrat/i)
+      expect(family, path).not.toMatch(/Caslon/i)
+    }
+  })
+
+  test('the portal picture on the home page answers to the visitor', async ({ page }) => {
+    await page.goto('/')
+    const picture = page.locator('#hero > div[aria-hidden="true"]').last()
+    await expect(picture).toContainText("5 medical providers near your client's home")
+    await picture.getByText('Body shop', { exact: true }).first().click()
+    await expect(picture).toContainText("4 body shops near your client's home")
+    await picture.getByText('Work', { exact: true }).click()
+    await expect(picture).toContainText('Boynton Beach, FL 33435')
+    await picture.getByText('Request', { exact: true }).click()
+    await expect(picture.getByText('Sent', { exact: true })).toBeVisible()
+  })
+
+  test('For Attorneys: each of the four steps shows its moment on the map', async ({ page }) => {
+    await page.goto('/for-attorneys')
+    const steps = page.getByRole('list').filter({ has: page.getByRole('button', { name: /Compare and choose/ }) })
+    const map = page.locator('section[aria-labelledby="search-title"] div[aria-hidden="true"]').filter({ hasText: 'Medical' }).first()
+    await expect(steps.getByRole('button')).toHaveCount(4)
+    await expect(steps.getByRole('button', { name: /Enter your client's address/ })).toHaveAttribute('aria-current', 'step')
+    await expect(map).toContainText("Searching around your client's home")
+
+    await steps.getByRole('button', { name: /See providers on the map/ }).click()
+    await expect(map).toContainText('5 medical providers nearby')
+    await steps.getByRole('button', { name: /Compare and choose/ }).click()
+    await expect(map).toContainText('Credentials reviewed')
+    await steps.getByRole('button', { name: /Send a request and track it/ }).click()
+    await expect(steps.getByRole('button', { name: /Send a request and track it/ })).toHaveAttribute('aria-current', 'step')
+    await expect(map).toContainText('Request sent to')
+    await expect(map).toContainText('Final MMI')
+  })
+
   test('old lawyer links still land, and the sitemap lists the new pages', async ({ page, request }) => {
     await page.goto('/directory?area=Personal%20Injury')
     await expect(page).toHaveURL(/\/directory\/attorneys\?area=Personal(%20|\+)Injury/)

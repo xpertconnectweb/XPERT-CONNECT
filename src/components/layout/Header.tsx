@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import { Phone, Menu, X, ChevronDown, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { display } from '@/lib/fonts'
 import {
   ATTORNEY_LOGIN,
   DIRECTORY_CATEGORIES,
@@ -147,7 +146,7 @@ export function Header() {
             </a>
             <Link
               href={ATTORNEY_LOGIN.href}
-              className="hidden h-11 items-center whitespace-nowrap rounded-[3px] bg-gold px-5 font-heading text-[13px] font-bold uppercase tracking-[0.12em] text-navy-dark shadow-lg shadow-black/10 transition-colors hover:bg-gold-light focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-offset-2 md:inline-flex"
+              className="hidden h-11 items-center whitespace-nowrap rounded-xl bg-gold px-5 font-heading text-[13px] font-bold uppercase tracking-[0.1em] text-navy-dark shadow-lg shadow-gold/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-gold-light hover:shadow-xl hover:shadow-gold/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-offset-2 md:inline-flex"
             >
               {ATTORNEY_LOGIN.label}
             </Link>
@@ -320,9 +319,8 @@ function DirectoryMenu({ solid, active }: { solid: boolean; active: boolean }) {
 }
 
 /**
- * The phone menu: a full-height navy panel with the four tabs in the
- * display serif, as in the client's mobile artboard, and the login button
- * at the foot.
+ * The phone menu: a full-height navy panel with the four tabs, as in the
+ * client's mobile artboard, and the login button at the foot.
  */
 function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose: () => void; pathname: string }) {
   const [directoryOpen, setDirectoryOpen] = useState(false)
@@ -333,10 +331,8 @@ function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose: () =>
     else setDirectoryOpen(false)
   }, [open])
 
-  const rowClass = cn(
-    display.className,
-    'flex w-full items-center justify-between border-b border-white/10 py-4 text-left text-[1.45rem] leading-tight text-white transition-colors hover:text-gold-light'
-  )
+  const rowClass =
+    'flex w-full items-center justify-between border-b border-white/10 py-4 text-left font-heading text-xl font-bold leading-tight tracking-tight text-white transition-colors hover:text-gold-light'
 
   return (
     <div
@@ -423,7 +419,7 @@ function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose: () =>
         <Link
           href={ATTORNEY_LOGIN.href}
           onClick={onClose}
-          className="flex h-14 items-center justify-center rounded-[3px] bg-gold font-heading text-sm font-bold uppercase tracking-[0.14em] text-navy-dark shadow-lg shadow-black/20"
+          className="flex h-14 items-center justify-center rounded-xl bg-gold font-heading text-sm font-bold uppercase tracking-[0.1em] text-navy-dark shadow-lg shadow-black/20"
         >
           {ATTORNEY_LOGIN.label}
         </Link>

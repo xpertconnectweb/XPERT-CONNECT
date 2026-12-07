@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { buttonClass } from './primitives'
+import { buttonClass, fieldClass, labelClass } from './primitives'
 
 /**
  * A short application form for the marketing pages: "Request access" on
@@ -88,7 +88,7 @@ export function LeadForm({ service, fields, submitLabel, successTitle, successBo
 
   if (status === 'sent') {
     return (
-      <div role="status" className={cn('rounded-2xl border border-gold/30 bg-white p-8 text-center shadow-card', className)}>
+      <div role="status" className={cn('rounded-3xl bg-white p-10 text-center shadow-lift ring-1 ring-gold/30', className)}>
         <CheckCircle2 className="mx-auto mb-4 h-10 w-10 text-gold-dark" aria-hidden />
         <p className="mb-2 font-heading text-lg font-bold text-navy">{successTitle}</p>
         <p className="text-gray-600">{successBody}</p>
@@ -99,7 +99,7 @@ export function LeadForm({ service, fields, submitLabel, successTitle, successBo
   return (
     <form
       onSubmit={onSubmit}
-      className={cn('rounded-2xl border border-gray-100 bg-white p-6 shadow-card sm:p-8', className)}
+      className={cn('relative overflow-hidden rounded-3xl bg-white p-6 shadow-lift ring-1 ring-navy/[0.05] sm:p-9', className)}
       noValidate={false}
     >
       <div className="grid gap-5 sm:grid-cols-2">
@@ -107,7 +107,7 @@ export function LeadForm({ service, fields, submitLabel, successTitle, successBo
           <div key={f.name} className={cn((f.wide || f.type === 'textarea') && 'sm:col-span-2')}>
             <label
               htmlFor={`lead-${f.name}`}
-              className="mb-2 block font-heading text-[11px] font-bold uppercase tracking-[0.16em] text-navy/80"
+              className={labelClass}
             >
               {f.label}
               {!f.required && <span className="ml-1 font-normal normal-case tracking-normal text-gray-400">(optional)</span>}
@@ -118,7 +118,7 @@ export function LeadForm({ service, fields, submitLabel, successTitle, successBo
                 name={f.name}
                 required={f.required}
                 defaultValue=""
-                className={inputClass}
+                className={fieldClass}
               >
                 <option value="" disabled>
                   Select…
@@ -137,7 +137,7 @@ export function LeadForm({ service, fields, submitLabel, successTitle, successBo
                 rows={4}
                 maxLength={1200}
                 placeholder={f.placeholder}
-                className={cn(inputClass, 'h-auto py-3')}
+                className={cn(fieldClass, 'h-auto py-3')}
               />
             ) : (
               <input
@@ -148,7 +148,7 @@ export function LeadForm({ service, fields, submitLabel, successTitle, successBo
                 autoComplete={f.autoComplete}
                 placeholder={f.placeholder}
                 maxLength={f.name === 'name' ? 120 : 200}
-                className={inputClass}
+                className={fieldClass}
               />
             )}
           </div>
@@ -175,6 +175,3 @@ export function LeadForm({ service, fields, submitLabel, successTitle, successBo
     </form>
   )
 }
-
-const inputClass =
-  'block h-12 w-full rounded-[3px] border border-gray-300 bg-white px-4 text-[15px] text-navy placeholder:text-gray-400 transition-colors focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30'
