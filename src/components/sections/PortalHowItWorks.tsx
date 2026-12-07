@@ -31,7 +31,7 @@ export function PortalHowItWorks() {
       className="relative scroll-mt-24 overflow-hidden bg-gradient-to-b from-gray-50 to-white pb-20 pt-24 pattern-bg lg:pb-24 lg:pt-32"
       aria-labelledby="how-it-works-title"
     >
-      <div aria-hidden className="pointer-events-none absolute -right-32 top-10 h-96 w-96 rounded-full bg-gold/10 blur-[100px]" />
+      <div aria-hidden className="pointer-events-none absolute -right-48 -top-10 h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(closest-side,rgba(212,168,75,0.14),transparent)]" />
       <div className="container relative mx-auto px-6 sm:px-8 lg:px-10">
         <Reveal className="mb-12 max-w-2xl lg:mb-16">
           <DisplayHeading id="how-it-works-title" className="mb-4">

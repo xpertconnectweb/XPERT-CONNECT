@@ -69,7 +69,7 @@ export function AttorneySearchSteps({ steps }: { steps: SearchStep[] }) {
       }}
     >
       <div className="relative">
-        <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-br from-gold/25 via-transparent to-navy/10 blur-2xl" />
+        <div aria-hidden className="absolute -inset-12 -z-10 bg-[radial-gradient(closest-side,rgba(212,168,75,0.3)_55%,transparent)]" />
         <MapCard tall homeWork searchPlaceholder="Client address" cta="Send request" stage={stage} />
       </div>
 

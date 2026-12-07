@@ -89,7 +89,7 @@ export default function ForProvidersPage() {
           {/* The listing an attorney sees, floating beside the headline: the
               same sample as "What attorneys see" below. Decoration. */}
           <div aria-hidden className="relative hidden animate-fade-up [animation-delay:300ms] lg:block">
-            <div className="absolute -inset-6 rounded-[2.5rem] bg-gold/20 blur-3xl" />
+            <div className="absolute -inset-14 bg-[radial-gradient(closest-side,rgba(212,168,75,0.32)_55%,transparent)]" />
             <div className="relative animate-float rounded-3xl bg-white p-7 shadow-float">
               <SampleListing tone="light" />
             </div>
@@ -149,7 +149,7 @@ export default function ForProvidersPage() {
           <Reveal className="h-full">
             <div className={cn('group relative h-full overflow-hidden rounded-3xl p-8 text-white shadow-lift transition-all duration-500 hover:-translate-y-2 hover:shadow-lift-hover lg:p-12', NAVY_FIELD)}>
               <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold via-gold-light to-gold" />
-              <span aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-gold/20 blur-[80px]" />
+              <span aria-hidden className="pointer-events-none absolute -right-32 -top-32 h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(closest-side,rgba(212,168,75,0.28),transparent)]" />
               <ShieldCheck aria-hidden className="pointer-events-none absolute -bottom-10 -right-8 h-52 w-52 text-white/[0.04]" />
               <DisplayHeading size="card" tone="dark" className="relative mb-8">
                 What we check before you are listed

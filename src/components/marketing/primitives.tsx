@@ -127,6 +127,12 @@ export const NAVY_FIELD = 'bg-[radial-gradient(125%_90%_at_80%_8%,#26446f_0%,#16
 /**
  * What keeps the navy field from reading as a flat fill: a fine grid that
  * fades toward the edges, and two slow glows. Decoration only.
+ *
+ * The glows are radial gradients, not blurred discs. `filter: blur()` at
+ * this size painted an opaque box over the hero in the Safari engine
+ * (found 2026-12-07) and is the most expensive effect a phone can be asked
+ * for; a gradient looks the same and costs nothing. Keep large blur and
+ * backdrop filters off the public pages.
  */
 export function HeroBackdrop() {
   return (
@@ -139,8 +145,8 @@ export function HeroBackdrop() {
           backgroundSize: '56px 56px',
         }}
       />
-      <div className="absolute -right-40 -top-40 h-[34rem] w-[34rem] animate-drift rounded-full bg-gold/15 blur-[110px]" />
-      <div className="absolute -bottom-52 -left-40 h-[30rem] w-[30rem] animate-drift rounded-full bg-[#3b6fb5]/25 blur-[120px] [animation-delay:-8s]" />
+      <div className="absolute -right-64 -top-64 h-[52rem] w-[52rem] animate-drift rounded-full bg-[radial-gradient(closest-side,rgba(212,168,75,0.2),transparent)]" />
+      <div className="absolute -bottom-80 -left-64 h-[48rem] w-[48rem] animate-drift rounded-full bg-[radial-gradient(closest-side,rgba(59,111,181,0.3),transparent)] [animation-delay:-8s]" />
     </div>
   )
 }
@@ -207,7 +213,7 @@ export function HeroTag({ children, className }: { children: ReactNode; classNam
   return (
     <p
       className={cn(
-        'mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full bg-white/10 px-4 py-2 font-heading text-[10.5px] font-bold uppercase leading-[1.5] tracking-[0.18em] text-gold-light ring-1 ring-inset ring-white/15 backdrop-blur-sm sm:text-[11px]',
+        'mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full bg-white/10 px-4 py-2 font-heading text-[10.5px] font-bold uppercase leading-[1.5] tracking-[0.18em] text-gold-light ring-1 ring-inset ring-white/15 sm:text-[11px]',
         className
       )}
     >

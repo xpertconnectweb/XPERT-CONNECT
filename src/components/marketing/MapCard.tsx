@@ -164,7 +164,7 @@ export function MapCard({ searchPlaceholder = 'Client address or ZIP', homeWork,
       </div>
 
       {/* What the portal is telling the attorney at this point. */}
-      <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/95 px-4 py-3 shadow-xl backdrop-blur sm:inset-x-4 sm:bottom-4">
+      <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white px-4 py-3 shadow-xl sm:inset-x-4 sm:bottom-4">
         {stage === 1 ? (
           <div key="s1" className="flex animate-fade-in items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600/10 text-blue-600">

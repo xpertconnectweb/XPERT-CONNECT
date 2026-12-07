@@ -64,7 +64,7 @@ export default async function DirectoryHubPage() {
             by location.
           </p>
           <div className="relative animate-fade-up [animation-delay:240ms]">
-            <div aria-hidden className="absolute -inset-4 rounded-[2.5rem] bg-gold/15 blur-3xl" />
+            <div aria-hidden className="absolute -inset-12 bg-[radial-gradient(closest-side,rgba(212,168,75,0.26)_55%,transparent)]" />
             <Suspense fallback={<div className="h-[148px] rounded-3xl bg-white/95" />}>
               <HubSearch />
             </Suspense>
@@ -73,7 +73,7 @@ export default async function DirectoryHubPage() {
       </DarkHero>
 
       <section className="section relative overflow-hidden bg-gradient-to-b from-gray-50 to-white pattern-bg" aria-labelledby="categories-title">
-        <div aria-hidden className="pointer-events-none absolute -right-32 top-10 h-96 w-96 rounded-full bg-gold/10 blur-[100px]" />
+        <div aria-hidden className="pointer-events-none absolute -right-48 -top-10 h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(closest-side,rgba(212,168,75,0.14),transparent)]" />
         <div className="container relative mx-auto px-6 sm:px-8 lg:px-10">
           <Reveal className="mb-12 max-w-2xl">
             <DisplayHeading id="categories-title" className="mb-4">

@@ -87,14 +87,14 @@ export default function ForAttorneysPage() {
             </p>
           </div>
           <div className="relative animate-fade-up [animation-delay:200ms]">
-            <div aria-hidden className="absolute -inset-5 rounded-[2.5rem] bg-gold/20 blur-3xl" />
+            <div aria-hidden className="absolute -inset-14 bg-[radial-gradient(closest-side,rgba(212,168,75,0.32)_55%,transparent)]" />
             <AttorneyLoginCard className="relative" />
           </div>
         </div>
       </DarkHero>
 
       <section className="section relative overflow-hidden bg-gradient-to-b from-gray-50 to-white pattern-bg" aria-labelledby="search-title">
-        <div aria-hidden className="pointer-events-none absolute -left-40 top-24 h-96 w-96 rounded-full bg-gold/10 blur-[110px]" />
+        <div aria-hidden className="pointer-events-none absolute -left-56 top-10 h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(closest-side,rgba(212,168,75,0.14),transparent)]" />
         <div className="container relative mx-auto px-6 sm:px-8 lg:px-10">
           <Reveal className="mb-12 max-w-2xl lg:mb-16">
             <Eyebrow>How an attorney searches</Eyebrow>
@@ -137,8 +137,8 @@ export default function ForAttorneysPage() {
                 NAVY_FIELD
               )}
             >
-              <span aria-hidden className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 animate-drift rounded-full bg-gold/25 blur-[90px]" />
-              <span aria-hidden className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-[#3b6fb5]/30 blur-[90px]" />
+              <span aria-hidden className="pointer-events-none absolute -right-28 -top-36 h-[28rem] w-[28rem] animate-drift rounded-full bg-[radial-gradient(closest-side,rgba(212,168,75,0.32),transparent)]" />
+              <span aria-hidden className="pointer-events-none absolute -bottom-40 left-1/4 h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(closest-side,rgba(59,111,181,0.38),transparent)]" />
               <div className="relative mb-8 lg:mb-0">
                 <DisplayHeading size="section" tone="dark" className="mb-3">
                   Ready to search near your client?
