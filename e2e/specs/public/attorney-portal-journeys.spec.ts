@@ -250,11 +250,30 @@ test.describe('desktop', () => {
   // 2026-12-07: the client asked for the site's own typeface and for pages
   // that respond. Both are things a redesign can quietly lose again.
   test('every page headline is set in the site typeface, not a serif', async ({ page }) => {
-    for (const path of ['/', '/for-attorneys', '/for-providers', '/directory']) {
+    for (const path of ['/', '/for-attorneys', '/for-providers', '/directory', '/directory/attorneys', '/privacy']) {
       await page.goto(path)
-      const family = await page.getByRole('heading', { level: 1 }).evaluate((el) => getComputedStyle(el).fontFamily)
-      expect(family, path).toMatch(/Montserrat/i)
-      expect(family, path).not.toMatch(/Caslon/i)
+      const fonts = await page.evaluate(async () => {
+        await document.fonts.ready
+        const root = getComputedStyle(document.documentElement)
+        const first = (el: Element | null) => (el ? getComputedStyle(el).fontFamily : '')
+        return {
+          h1: first(document.querySelector('h1')),
+          body: first(document.body),
+          // The variables are what broke on the Vercel preview of 2026-12-07:
+          // <html> carried classes the stylesheet did not define, both were
+          // empty, and every page rendered in the browser's default serif.
+          heading: root.getPropertyValue('--font-montserrat').trim(),
+          text: root.getPropertyValue('--font-open-sans').trim(),
+          loaded: Array.from(document.fonts).filter((f) => f.status === 'loaded').map((f) => f.family.toLowerCase()),
+        }
+      })
+      expect(fonts.heading, `${path}: --font-montserrat`).not.toBe('')
+      expect(fonts.text, `${path}: --font-open-sans`).not.toBe('')
+      expect(fonts.h1, `${path}: h1`).toMatch(/montserrat/i)
+      expect(fonts.body, `${path}: body`).toMatch(/open.?sans/i)
+      expect(fonts.h1 + fonts.body, path).not.toMatch(/caslon|times/i)
+      expect(fonts.loaded.some((f) => f.includes('montserrat')), `${path}: Montserrat file loaded`).toBe(true)
+      expect(fonts.loaded.some((f) => /open.?sans/.test(f)), `${path}: Open Sans file loaded`).toBe(true)
     }
   })
 

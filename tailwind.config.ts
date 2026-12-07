@@ -30,8 +30,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        heading: ['var(--font-montserrat)', 'sans-serif'],
-        body: ['var(--font-open-sans)', 'sans-serif'],
+        // The -ext face (latin-ext only, by unicode-range) goes first: see src/lib/site-fonts.ts.
+        heading: ['var(--font-montserrat-ext)', 'var(--font-montserrat)', 'sans-serif'],
+        body: ['var(--font-open-sans-ext)', 'var(--font-open-sans)', 'sans-serif'],
         // Admin dashboard system font (scoped via CSS vars set on the admin shell)
         sans: ['var(--font-geist-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['var(--font-geist-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
