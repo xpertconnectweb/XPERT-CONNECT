@@ -307,6 +307,36 @@ test.describe('desktop', () => {
     await expect(map).toContainText('Final MMI')
   })
 
+  test('For Providers shows White Sands as the example listing, with everything it offers', async ({ page }) => {
+    await page.goto('/for-providers')
+    const listing = page.getByRole('article', { name: /Example listing: White Sands Physical and Aquatic Therapies/ })
+    await expect(listing.getByRole('heading', { name: 'White Sands Physical and Aquatic Therapies' })).toBeVisible()
+    await expect(listing).toContainText('Sarasota, Sarasota County')
+    // What the client named on 2026-12-08, plus the rest of the clinic's own list.
+    for (const item of [
+      'Bilingual: English and Spanish',
+      'Transportation provided',
+      'PIP and LOP accepted',
+      'Chiropractic',
+      'Physical therapy',
+      'Aquatic therapy (hydrotherapy)',
+      'Medical evaluations',
+      'Orthopedic and neurological specialists',
+      'Pain management',
+      'IV infusion therapy',
+      'EMG testing',
+      'Spinal decompression',
+      'Shock wave (ESWT)',
+      'Telehealth',
+    ]) {
+      await expect(listing.getByText(item, { exact: true }), item).toBeVisible()
+    }
+    await expect(listing.getByRole('listitem')).toHaveCount(23)
+    // The generic sample and its unverified badges are gone from the page.
+    await expect(page.getByText('Orthopedic & spine clinic')).toHaveCount(0)
+    await expect(page.getByText('12 years PI experience')).toHaveCount(0)
+  })
+
   test('old lawyer links still land, and the sitemap lists the new pages', async ({ page, request }) => {
     await page.goto('/directory?area=Personal%20Injury')
     await expect(page).toHaveURL(/\/directory\/attorneys\?area=Personal(%20|\+)Injury/)

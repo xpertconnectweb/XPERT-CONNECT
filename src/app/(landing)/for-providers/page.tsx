@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { ArrowRight, BadgeCheck, Check, ClipboardList, FileSearch, HeartHandshake, MapPin, Scale, ShieldCheck } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Bus, Check, ClipboardList, FileSearch, HeartHandshake, Languages, MapPin, Scale, ShieldCheck } from 'lucide-react'
 import { COMPANY_NAME } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import {
@@ -61,6 +61,62 @@ const STEPS = [
   { icon: MapPin, title: 'Get listed', body: 'Once approved, attorneys and their staff can find you by location and specialty.' },
 ]
 
+/**
+ * The listing shown as the example, at the client's request (2026-12-08):
+ * "pon a la clínica White Sands y todos los servicios que prestan".
+ *
+ * White Sands is a real clinic on the platform, so nothing here is
+ * invented: every line is the clinic's own wording from its site
+ * (whitesandsinjury.com, checked 2026-12-08) and its approved copy deck.
+ * The two badges of the original sample ("Credentials reviewed", "12 years
+ * PI experience") are gone on purpose: on a named business they would be
+ * claims nobody has confirmed. If the clinic changes its services, change
+ * them here.
+ */
+const EXAMPLE_LISTING = {
+  name: 'White Sands Physical and Aquatic Therapies',
+  kind: 'Personal injury clinic',
+  place: 'Sarasota, Sarasota County',
+  highlights: [
+    { icon: Languages, label: 'Bilingual: English and Spanish' },
+    { icon: Bus, label: 'Transportation provided' },
+    { icon: ShieldCheck, label: 'PIP and LOP accepted' },
+  ],
+  groups: [
+    {
+      label: 'Services',
+      items: [
+        'Medical evaluations',
+        'Orthopedic and neurological specialists',
+        'Chiropractic',
+        'Physical therapy',
+        'Aquatic therapy (hydrotherapy)',
+        'Pain management',
+        'IV infusion therapy',
+        'EMG testing',
+        'Spinal decompression',
+      ],
+    },
+    {
+      label: 'Therapy modalities',
+      items: [
+        'Cold laser',
+        'Ultrasound',
+        'Shock wave (ESWT)',
+        'Electrical stimulation',
+        'Iontophoresis',
+        'Vasopneumatic therapy',
+        'Traction',
+        'Paraffin bath',
+      ],
+    },
+    {
+      label: 'Also available',
+      items: ['Wellness programs', 'Home visits for therapy', 'Telehealth'],
+    },
+  ],
+}
+
 export default function ForProvidersPage() {
   return (
     <>
@@ -86,21 +142,22 @@ export default function ForProvidersPage() {
             </div>
           </div>
 
-          {/* The listing an attorney sees, floating beside the headline: the
-              same sample as "What attorneys see" below. Decoration. */}
+          {/* The listing an attorney sees, floating beside the headline: a short
+              form of the example under "What attorneys see". A repeat, so it
+              is hidden from assistive technology. */}
           <div aria-hidden className="relative hidden animate-fade-up [animation-delay:300ms] lg:block">
             <div className="absolute -inset-14 bg-[radial-gradient(closest-side,rgba(212,168,75,0.32)_55%,transparent)]" />
             <div className="relative animate-float rounded-3xl bg-white p-7 shadow-float">
-              <SampleListing tone="light" />
+              <ListingSummary />
             </div>
             <div className="absolute -bottom-7 -right-5 flex animate-float items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-float [animation-delay:-3s]">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500 text-white">
-                <Check className="h-4 w-4" strokeWidth={3.5} />
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-gold-light">
+                <Languages className="h-4 w-4" />
               </span>
               <span className="font-heading text-[12px] font-bold leading-tight text-navy">
-                License
+                Se habla
                 <br />
-                verified
+                español
               </span>
             </div>
           </div>
@@ -145,9 +202,9 @@ export default function ForProvidersPage() {
       </section>
 
       <section className="relative overflow-hidden bg-gray-50 py-20 pattern-bg lg:py-24">
-        <div className="container mx-auto grid gap-6 px-6 sm:px-8 lg:grid-cols-2 lg:gap-8 lg:px-10">
+        <div className="container mx-auto grid gap-6 px-6 sm:px-8 lg:grid-cols-[5fr_7fr] lg:gap-8 lg:px-10">
           <Reveal className="h-full">
-            <div className={cn('group relative h-full overflow-hidden rounded-3xl p-8 text-white shadow-lift transition-all duration-500 hover:-translate-y-2 hover:shadow-lift-hover lg:p-12', NAVY_FIELD)}>
+            <div className={cn('group relative flex h-full flex-col justify-center overflow-hidden rounded-3xl p-8 text-white shadow-lift transition-all duration-500 hover:-translate-y-2 hover:shadow-lift-hover lg:p-12', NAVY_FIELD)}>
               <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold via-gold-light to-gold" />
               <span aria-hidden className="pointer-events-none absolute -right-32 -top-32 h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(closest-side,rgba(212,168,75,0.28),transparent)]" />
               <ShieldCheck aria-hidden className="pointer-events-none absolute -bottom-10 -right-8 h-52 w-52 text-white/[0.04]" />
@@ -171,15 +228,9 @@ export default function ForProvidersPage() {
           </Reveal>
 
           <Reveal delay={130} className="h-full">
-            <div className="group relative h-full rounded-3xl bg-white p-8 shadow-lift ring-1 ring-navy/[0.05] transition-all duration-500 hover:-translate-y-2 hover:shadow-lift-hover lg:p-12">
+            <div className="group relative h-full rounded-3xl bg-white p-6 shadow-lift ring-1 ring-navy/[0.05] transition-all duration-500 hover:-translate-y-2 hover:shadow-lift-hover sm:p-8 lg:p-10">
               <Eyebrow>What attorneys see</Eyebrow>
-              {/* A sample listing: decoration, so the generic name is not read as a real practice. */}
-              <div
-                aria-hidden
-                className={cn('mb-7 rounded-2xl p-7 shadow-lg shadow-navy/20 transition-transform duration-500 group-hover:scale-[1.02]', NAVY_FIELD)}
-              >
-                <SampleListing tone="dark" />
-              </div>
+              <ExampleListing />
               <p className="leading-relaxed text-gray-600">
                 Attorneys find you by distance from their client, see your credentials and experience, and send a
                 request through the portal.
@@ -284,27 +335,82 @@ export default function ForProvidersPage() {
   )
 }
 
-/** The sample listing of the client's design, on a light or a navy card. */
-function SampleListing({ tone }: { tone: 'light' | 'dark' }) {
-  const dark = tone === 'dark'
+/** The example listing in full: who they are, what sets them apart, everything they offer. */
+function ExampleListing() {
+  const l = EXAMPLE_LISTING
+  return (
+    <article
+      aria-label={`Example listing: ${l.name}`}
+      className={cn('relative mb-7 overflow-hidden rounded-2xl p-6 shadow-lg shadow-navy/20 sm:p-7', NAVY_FIELD)}
+    >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgba(212,168,75,0.22),transparent)]"
+      />
+      <h3 className="relative mb-2 font-heading text-[1.4rem] font-bold leading-tight tracking-tight text-white sm:text-2xl">{l.name}</h3>
+      <p className="relative mb-5 flex items-center gap-1.5 text-sm text-white/70">
+        <MapPin className="h-3.5 w-3.5 shrink-0 text-gold-light" aria-hidden />
+        {l.kind} · {l.place}
+      </p>
+
+      <ul className="relative mb-6 flex flex-wrap gap-2">
+        {l.highlights.map((h) => (
+          <li
+            key={h.label}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gold/15 px-3 py-1.5 font-heading text-[10px] font-bold uppercase leading-snug tracking-[0.1em] text-gold-light ring-1 ring-inset ring-gold/40"
+          >
+            <h.icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            {h.label}
+          </li>
+        ))}
+      </ul>
+
+      <div className="relative space-y-4">
+        {l.groups.map((g) => (
+          <div key={g.label}>
+            <p className="mb-2 font-heading text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">{g.label}</p>
+            <ul className="flex flex-wrap gap-1.5">
+              {g.items.map((item) => (
+                <li
+                  key={item}
+                  className="rounded-lg bg-white/[0.07] px-2.5 py-1 text-[13px] leading-snug text-white/90 ring-1 ring-inset ring-white/10 transition-colors duration-300 hover:bg-gold hover:text-navy-dark hover:ring-gold"
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <span
+        aria-hidden
+        className="relative mt-6 inline-flex rounded-xl bg-gold px-5 py-3 font-heading text-[11px] font-bold uppercase tracking-[0.1em] text-navy-dark shadow-md shadow-gold/30"
+      >
+        Send request
+      </span>
+    </article>
+  )
+}
+
+/** The same listing in a few lines, for the card that floats in the hero. */
+function ListingSummary() {
+  const l = EXAMPLE_LISTING
   return (
     <>
-      <p className={cn('mb-2 font-heading text-2xl font-bold leading-tight tracking-tight', dark ? 'text-white' : 'text-navy')}>
-        Orthopedic &amp; spine clinic
+      <p className="mb-2 font-heading text-xl font-bold leading-tight tracking-tight text-navy">{l.name}</p>
+      <p className="mb-4 text-sm text-gray-500">
+        {l.kind} · {l.place}
       </p>
-      <p className={cn('mb-5 text-sm', dark ? 'text-white/70' : 'text-gray-500')}>Orthopedics · Tampa, Hillsborough County</p>
-      <div className="mb-6 flex flex-wrap gap-2">
-        {['Credentials reviewed', '12 years PI experience'].map((t) => (
-          <span
-            key={t}
-            className={cn(
-              'rounded-full px-3 py-1 font-heading text-[10px] font-bold uppercase tracking-[0.12em]',
-              dark ? 'bg-gold/15 text-gold-light ring-1 ring-inset ring-gold/40' : 'bg-gold/15 text-gold-dark'
-            )}
-          >
+      <div className="mb-5 flex flex-wrap gap-1.5">
+        {['Chiropractic', 'Physical therapy', 'Aquatic therapy', 'Pain management'].map((t) => (
+          <span key={t} className="rounded-full bg-gold/15 px-2.5 py-1 font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-gold-dark">
             {t}
           </span>
         ))}
+        <span className="rounded-full bg-navy/[0.06] px-2.5 py-1 font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-navy/70">
+          +{l.groups.reduce((n, g) => n + g.items.length, 0) - 4} more
+        </span>
       </div>
       <span className="inline-flex rounded-xl bg-gold px-5 py-3 font-heading text-[11px] font-bold uppercase tracking-[0.1em] text-navy-dark shadow-md shadow-gold/30">
         Send request
