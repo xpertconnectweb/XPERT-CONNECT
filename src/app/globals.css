@@ -290,6 +290,17 @@
   font-size: 9px;
 }
 
+/* The site's typefaces, not Leaflet's Helvetica and Lucida Console: the
+   public pages are checked for any text outside the site's fonts. */
+.leaflet-container.xc-hero-map {
+  font-family: var(--font-open-sans-ext), var(--font-open-sans), sans-serif;
+}
+
+.leaflet-container.xc-hero-map .leaflet-control-zoom a {
+  font-family: var(--font-montserrat-ext), var(--font-montserrat), sans-serif;
+  font-weight: 600;
+}
+
 .xc-tip__name {
   font-size: 12px;
   font-weight: 600;

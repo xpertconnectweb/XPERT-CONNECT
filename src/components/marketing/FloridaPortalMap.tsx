@@ -146,9 +146,12 @@ function Scene({ pros, anchor, nearest, selectedId, view, viewSeq, reducedMotion
   }, [nearest, anchor, map, zoom])
   const selectedAt = shown.find((s) => s.pro.id === selected?.id)?.at
   // A short line has no room for its label in the middle; the distance
-  // then sits beside the chosen pin instead.
-  const labelOnLine =
-    selectedAt !== undefined && map.project([anchor.lat, anchor.lng], zoom).distanceTo(map.project(selectedAt, zoom)) >= 90
+  // then sits beside the chosen pin, on the side away from the client so
+  // it never covers the client's dot.
+  const clientPx = map.project([anchor.lat, anchor.lng], zoom)
+  const selectedPx = selectedAt ? map.project(selectedAt, zoom) : undefined
+  const labelOnLine = selectedPx !== undefined && clientPx.distanceTo(selectedPx) >= 90
+  const labelSide: 'left' | 'right' = selectedPx && selectedPx.x < clientPx.x ? 'left' : 'right'
   const distance = selected ? `${selected.miles.toFixed(1)} mi` : ''
 
   const clientIcon = useMemo(
@@ -214,7 +217,14 @@ function Scene({ pros, anchor, nearest, selectedId, view, viewSeq, reducedMotion
               }}
             >
               {active && !labelOnLine && (
-                <Tooltip key={`${pro.id}-${distance}`} permanent direction="right" offset={[14, 0]} className="xc-distance-tip" opacity={1}>
+                <Tooltip
+                  key={`${pro.id}-${distance}-${labelSide}`}
+                  permanent
+                  direction={labelSide}
+                  offset={[labelSide === 'right' ? 14 : -14, 0]}
+                  className="xc-distance-tip"
+                  opacity={1}
+                >
                   {distance}
                 </Tooltip>
               )}
