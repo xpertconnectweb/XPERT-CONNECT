@@ -296,6 +296,14 @@
   font-family: var(--font-open-sans-ext), var(--font-open-sans), sans-serif;
 }
 
+/* The network dots, the radius and the line are drawn on one canvas, and
+   none of them takes a click. Safari still aimed a tap's click at that
+   canvas instead of the numbered pin above it (found in the iPad check),
+   so the canvas lets every touch through to the pins and the map. */
+.leaflet-container.xc-hero-map canvas {
+  pointer-events: none;
+}
+
 .leaflet-container.xc-hero-map .leaflet-control-zoom a {
   font-family: var(--font-montserrat-ext), var(--font-montserrat), sans-serif;
   font-weight: 600;
