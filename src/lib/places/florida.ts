@@ -214,6 +214,30 @@ export function matchFloridaPlaces(query: string, limit = 4): PlaceMatch[] {
 }
 
 /**
+ * The town nearest a point, for the home hero's map: a click anywhere in
+ * Florida moves the client to a named place. A real town within 8 miles
+ * beats a nearer hamlet, so a click in a suburb reads "Boynton Beach"
+ * rather than a crossroads; null when the point is farther than
+ * `maxMiles` from every place (out at sea, or up in Georgia).
+ */
+export function nearestPlace(lat: number, lng: number, maxMiles = 25): { place: Place; miles: number } | null {
+  const passes: [minPoints: number, within: number][] = [
+    [2000, Math.min(8, maxMiles)],
+    [0, maxMiles],
+  ]
+  for (const [minPoints, within] of passes) {
+    let best: { place: Place; miles: number } | null = null
+    for (const place of FL_PLACES) {
+      if (place.points < minPoints) continue
+      const miles = haversineDistance(lat, lng, place.lat, place.lng)
+      if (miles <= within && (!best || miles < best.miles)) best = { place, miles }
+    }
+    if (best) return best
+  }
+  return null
+}
+
+/**
  * The nearest places in an index to a point, with how many docs each has.
  *
  * Takes an anchor rather than a `Place`, so it has no dependency on the

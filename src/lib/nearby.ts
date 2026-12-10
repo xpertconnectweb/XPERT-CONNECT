@@ -49,9 +49,10 @@ export interface HubCategoryResult {
 
 export type HubResults = Record<DirectoryCategoryId, HubCategoryResult>
 
-const inFlorida = (lat: number, lng: number) => lat > 24.3 && lat < 31.1 && lng > -87.7 && lng < -79.8
+/** Exported for the home map's feed (`hero-map.ts`), which places the same rows. */
+export const inFlorida = (lat: number, lng: number) => lat > 24.3 && lat < 31.1 && lng > -87.7 && lng < -79.8
 
-function placeOf(zip: string | null | undefined, city: string | null | undefined, county?: string | null) {
+export function placeOf(zip: string | null | undefined, city: string | null | undefined, county?: string | null) {
   const z = lookupZip(zip)
   if (z) return { lat: z.lat, lng: z.lng }
   const p = city ? lookupPlace(fold(city), county) : null

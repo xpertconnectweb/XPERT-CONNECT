@@ -14,6 +14,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } 
  * Everything here is sample data drawn for the illustration (generic
  * practice names, no real businesses), and the pictures stay hidden from
  * assistive technology: the page's own text says what the portal does.
+ * The home hero's Florida map is the exception, with real professionals
+ * and its own engine: `florida-demo.ts`.
  */
 
 export const DEMO_KINDS = ['Medical', 'Expert', 'Body shop'] as const
@@ -191,7 +193,7 @@ export function useStatusWalk(restartKey: unknown, options: { start?: number; st
   return Math.min(done, DEMO_STATUSES.length)
 }
 
-/* ── The two maps ─────────────────────────────────────────────────────── */
+/* ── The street map ───────────────────────────────────────────────────── */
 
 /**
  * The drawn street map of `MapCard`. The search ring is 62% of the card's
@@ -219,38 +221,5 @@ export const STREET_MAP: DemoMap = {
     { id: 'b3', kind: 'Body shop', x: 82, y: 50, name: 'Certified collision shop', specialty: 'OEM certified' },
     { id: 'b4', kind: 'Body shop', x: 44, y: 66, name: 'Frame & dent repair', specialty: 'Frame repair' },
     { id: 'b5', kind: 'Body shop', x: 72, y: 65, name: 'Glass & body works', specialty: 'Auto glass' },
-  ],
-}
-
-/**
- * The home hero's map, /images/hero-map-florida.jpg (637×736, OSM zoom 8,
- * lon −83.05…−79.55, lat 25.25…28.85). Positions are percentages of that
- * image, computed from each town's coordinates with the same Web Mercator
- * maths that cut it; one percent is about 2.16 miles across and 2.49 down.
- * The client lives in West Palm Beach and works in Boynton Beach; every
- * pin is a town in Palm Beach County, west of the coast so none lands in
- * the sea.
- */
-export const FLORIDA_MAP: DemoMap = {
-  milesPerX: 2.16,
-  milesPerY: 2.49,
-  anchors: [
-    { key: 'Home', x: 85.6, y: 59.7, address: 'West Palm Beach, FL 33401' },
-    { key: 'Work', x: 84.6, y: 64.8, address: 'Boynton Beach, FL 33435' },
-  ],
-  places: [
-    { id: 'm1', kind: 'Medical', x: 83.6, y: 62.2, name: 'Orthopedic & spine clinic', specialty: 'Orthopedics' }, // Greenacres
-    { id: 'm2', kind: 'Medical', x: 83.2, y: 56.7, name: 'Imaging & MRI center', specialty: 'Diagnostic imaging' }, // Palm Beach Gardens
-    { id: 'm3', kind: 'Medical', x: 80.6, y: 59.9, name: 'Spine & rehab center', specialty: 'Chiropractic' }, // Royal Palm Beach
-    { id: 'm4', kind: 'Medical', x: 84.5, y: 53.6, name: 'Pain management clinic', specialty: 'Pain management' }, // Jupiter
-    { id: 'm5', kind: 'Medical', x: 83.5, y: 69.3, name: 'Physical therapy center', specialty: 'Physical therapy' }, // Boca Raton
-    { id: 'e1', kind: 'Expert', x: 79.5, y: 61.6, name: 'Accident reconstruction', specialty: 'Engineering expert' }, // Wellington
-    { id: 'e2', kind: 'Expert', x: 84.3, y: 70.7, name: 'Life care planning', specialty: 'Life care planner' }, // Deerfield Beach
-    { id: 'e3', kind: 'Expert', x: 82.0, y: 55.0, name: 'Biomechanics consulting', specialty: 'Biomechanical engineer' }, // Jupiter Farms
-    { id: 'e4', kind: 'Expert', x: 82.2, y: 63.8, name: 'Vocational evaluation', specialty: 'Vocational expert' }, // west of Lantana
-    { id: 'b1', kind: 'Body shop', x: 85.4, y: 62.6, name: 'Collision repair center', specialty: 'Collision repair' }, // Lake Worth
-    { id: 'b2', kind: 'Body shop', x: 78.6, y: 58.2, name: 'Auto body & paint', specialty: 'Paint and body' }, // Loxahatchee
-    { id: 'b3', kind: 'Body shop', x: 82.1, y: 57.9, name: 'Certified collision shop', specialty: 'OEM certified' }, // The Acreage
-    { id: 'b4', kind: 'Body shop', x: 82.4, y: 66.8, name: 'Frame & dent repair', specialty: 'Frame repair' }, // west of Delray Beach
   ],
 }

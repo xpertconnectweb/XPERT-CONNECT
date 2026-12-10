@@ -247,6 +247,49 @@
   border-top-color: rgba(15, 26, 46, 0.96);
 }
 
+/* ── The home hero's Florida map ──
+   The distance on the line from the client to the chosen professional, in
+   the navy and gold of the numbered pins. And the corner controls stay
+   clear of the 3rem the portal window bleeds off the right of the screen. */
+.leaflet-tooltip.xc-distance-tip {
+  background: #1a2a4a;
+  border: 2px solid #d4a84b;
+  border-radius: 9999px;
+  box-shadow: 0 6px 16px rgba(15, 26, 46, 0.35);
+  color: #e6c878;
+  padding: 2px 10px;
+  font-family: var(--font-montserrat-ext), var(--font-montserrat), sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.leaflet-tooltip.xc-distance-tip::before {
+  display: none;
+}
+
+.xc-hero-map .leaflet-bottom.leaflet-right {
+  right: 3rem;
+}
+
+/* The state view sits at a fractional zoom, which drew white hairlines
+   along every tile edge. Leaflet 1.9 blends tiles with `plus-lighter` so
+   their anti-aliased edges add up to opaque; under the tile-pane filter
+   above, at a fractional scale, they add up past it, to white. Normal
+   blending plus half a pixel of overlap leaves no seam either way. Two
+   classes on the container: leaflet.css arrives later in the dynamic
+   chunk with the same specificity and would otherwise win. */
+.leaflet-container.xc-hero-map img.leaflet-tile {
+  mix-blend-mode: normal;
+  width: 256.5px !important;
+  height: 256.5px !important;
+}
+
+.xc-hero-map .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 9px;
+}
+
 .xc-tip__name {
   font-size: 12px;
   font-weight: 600;

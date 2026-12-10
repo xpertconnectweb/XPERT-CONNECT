@@ -277,16 +277,59 @@ test.describe('desktop', () => {
     }
   })
 
-  test('the portal picture on the home page answers to the visitor', async ({ page }) => {
+  /**
+   * Since 2026-12-10 the portal window holds a real map of the whole of
+   * Florida with the real professionals on it (/api/public/hero-map).
+   * The pointer stays over the picture from the first click, which holds
+   * the tour still while the test drives it.
+   */
+  test('the Florida map on the home page answers to the visitor', async ({ page }) => {
+    const errors = watchErrors(page)
+    const feed = page.waitForResponse((r) => r.url().includes('/api/public/hero-map') && r.ok())
     await page.goto('/')
+    const body = await (await feed).json()
+    expect(body.medical.length).toBeGreaterThan(100)
+
     const picture = page.locator('#hero > div[aria-hidden="true"]').last()
-    await expect(picture).toContainText("5 medical providers near your client's home")
-    await picture.getByText('Body shop', { exact: true }).first().click()
-    await expect(picture).toContainText("4 body shops near your client's home")
+    const map = picture.locator('.leaflet-container')
+    await expect(map).toBeVisible()
+    await expect(picture.locator('img.leaflet-tile').first()).toBeVisible()
+    await expect(picture).toContainText('West Palm Beach, FL')
+    await expect(picture).toContainText(/\d+ medical providers within 25 mi/)
+
+    await picture.getByText('Body shop', { exact: true }).click()
+    await expect(picture).toContainText(/\d+ body shops within 25 mi/)
     await picture.getByText('Work', { exact: true }).click()
-    await expect(picture).toContainText('Boynton Beach, FL 33435')
+    await expect(picture).toContainText('Boynton Beach, FL')
+
+    // Closer in, the numbered pins appear; picking one puts its distance in the card.
+    const pin = picture.locator('.leaflet-marker-icon').filter({ hasText: /^2$/ })
+    await expect(pin).toBeVisible({ timeout: 10_000 })
+    await pin.click()
+    await expect(picture).toContainText(/Collision repair|Independent shop/)
+    await expect(picture).toContainText(/\d+\.\d mi/)
+
+    // Back to the whole state, then a click in central Florida moves the client there.
+    await picture.getByText('All Florida', { exact: true }).click()
+    await expect(picture.getByText('All Florida', { exact: true })).toBeHidden()
+    const box = (await map.boundingBox())!
+    await page.mouse.click(box.x + box.width * 0.62, box.y + box.height * 0.45)
+    await expect(picture).not.toContainText('Boynton Beach, FL')
+    await expect(picture.getByText('All Florida', { exact: true })).toBeVisible()
+
+    // These are real practices: "Request" goes to the attorney login, never a pretend "Sent".
     await picture.getByText('Request', { exact: true }).click()
-    await expect(picture.getByText('Sent', { exact: true })).toBeVisible()
+    await expect(page).toHaveURL(/\/professionals\/login/)
+    expect(errors).toEqual([])
+  })
+
+  test('the home map shows no contact details for anyone on it', async ({ request }) => {
+    const res = await request.get('/api/public/hero-map')
+    expect(res.ok()).toBe(true)
+    const text = await res.text()
+    expect(text).not.toMatch(/\(?\d{3}\)?[ .-]?\d{3}-\d{4}/)
+    expect(text).not.toContain('http')
+    expect(text).not.toContain('@')
   })
 
   test('For Attorneys: each of the four steps shows its moment on the map', async ({ page }) => {
