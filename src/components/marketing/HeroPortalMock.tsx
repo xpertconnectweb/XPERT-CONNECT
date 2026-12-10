@@ -32,6 +32,7 @@ const ANCHOR_KEYS: AnchorKey[] = ['Home', 'Work']
  */
 export function HeroPortalMock() {
   const wide = useMediaQuery('(min-width: 1024px)')
+  const touch = useMediaQuery('(pointer: coarse)')
   const demo = useFloridaDemo(wide)
   const router = useRouter()
   const { anchor, selected, within, loaded } = demo
@@ -99,7 +100,7 @@ export function HeroPortalMock() {
                 {anchor.name}, FL
               </span>
               {/* How to move the client, where the address is. */}
-              <span className="ml-auto shrink-0 text-[11px] text-gray-400">Click the map to move</span>
+              <span className="ml-auto shrink-0 text-[11px] text-gray-400">{touch ? 'Tap' : 'Click'} the map to move</span>
             </div>
             <div className="pointer-events-auto flex gap-1.5">
               {DEMO_KINDS.map((k) => (
@@ -120,7 +121,7 @@ export function HeroPortalMock() {
                 key={`${demo.kind}-${anchor.name}-${demo.active}`}
                 className="w-fit animate-fade-in rounded-lg bg-white/90 px-3 py-1.5 text-[12px] text-gray-700 shadow-sm"
               >
-                <span className="font-semibold text-navy">{countLine(within, demo.kind)}</span> near your {where}
+                <span className="font-semibold text-navy">{countLine(within, demo.kind)}</span> of your {where}
               </p>
             )}
           </div>

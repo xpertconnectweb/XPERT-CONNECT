@@ -56,6 +56,11 @@ export interface FloridaPortalMapProps {
 export default memo(FloridaPortalMap)
 
 function FloridaPortalMap(props: FloridaPortalMapProps) {
+  // On a touch screen (an iPad in landscape is wide enough for this map) a
+  // one-finger drag must scroll the page, not pan the map: with dragging
+  // off, Leaflet's container takes `touch-action: pan-x pan-y`. Taps, pinch
+  // zoom and the +/- buttons still work. A mouse drags as usual.
+  const [coarse] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches)
   return (
     <MapContainer
       bounds={FLORIDA_BOUNDS}
@@ -69,6 +74,7 @@ function FloridaPortalMap(props: FloridaPortalMapProps) {
         [33.0, -77.0],
       ]}
       maxBoundsViscosity={0.8}
+      dragging={!coarse}
       scrollWheelZoom={false}
       keyboard={false}
       zoomControl={false}
