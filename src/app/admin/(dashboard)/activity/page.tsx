@@ -22,6 +22,9 @@ const ACTION_BADGES: Record<string, { label: string; color: string }> = {
   referral_created: { label: 'Created', color: 'bg-green-100 text-green-700' },
   referral_status_changed: { label: 'Status', color: 'bg-amber-100 text-amber-700' },
   referral_deleted: { label: 'Deleted', color: 'bg-red-100 text-red-700' },
+  case_report_sent: { label: 'Report sent', color: 'bg-blue-100 text-blue-700' },
+  case_report_removed: { label: 'Report removed', color: 'bg-red-100 text-red-700' },
+  case_message_sent: { label: 'Message sent', color: 'bg-blue-100 text-blue-700' },
   referrer_referral_assigned: { label: 'Assigned', color: 'bg-blue-100 text-blue-700' },
   referrer_referral_status_changed: { label: 'Status', color: 'bg-amber-100 text-amber-700' },
   referrer_referral_updated: { label: 'Updated', color: 'bg-amber-100 text-amber-700' },
@@ -45,6 +48,9 @@ const ACTION_OPTIONS = [
   { value: 'referral_created', label: 'Referral Created' },
   { value: 'referral_status_changed', label: 'Referral Status Changed' },
   { value: 'referral_deleted', label: 'Referral Deleted' },
+  { value: 'case_report_sent', label: 'Report Sent' },
+  { value: 'case_report_removed', label: 'Report Removed' },
+  { value: 'case_message_sent', label: 'Message Sent' },
   { value: 'referrer_referral_status_changed', label: 'Partner Status Changed' },
 ]
 
@@ -91,6 +97,8 @@ function formatDetails(details: Record<string, unknown> | undefined, action: str
   if (action === 'referral_status_changed' && details.from && details.to) {
     return `${statusLabel(String(details.from))} → ${statusLabel(String(details.to))}`
   }
+
+  if (action.startsWith('case_report_') && details.report) return String(details.report)
 
   // Partner referrals log a nested shape, because one save can move the medical
   // status and the case outcome together.

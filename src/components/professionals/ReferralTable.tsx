@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { StatusBadge } from './StatusBadge'
+import { CaseFileButton } from './case-file/CaseFileButton'
+import type { CaseStatus } from '@/lib/case-documents'
 import {
   Loader2,
   ArrowRight,
@@ -333,10 +335,13 @@ function ReferralDetailModal({
 interface ReferralTableProps {
   referrals: Referral[]
   onStatusChange: (id: string, status: ReferralStatus) => Promise<void>
+  /** null when sharing reports is unavailable. */
+  caseStatus: Record<string, CaseStatus> | null
+  onOpenCase: (referralId: string) => void
   onUpdate?: (updated: Referral) => void
 }
 
-export function ReferralTable({ referrals, onStatusChange, onUpdate }: ReferralTableProps) {
+export function ReferralTable({ referrals, onStatusChange, caseStatus, onOpenCase, onUpdate }: ReferralTableProps) {
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [selected, setSelected] = useState<Referral | null>(null)
 
@@ -374,14 +379,15 @@ export function ReferralTable({ referrals, onStatusChange, onUpdate }: ReferralT
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50/50">
-                <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Patient</th>
-                <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Destination</th>
-                <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Kind</th>
-                <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Case Type</th>
-                <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Date</th>
-                <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Status</th>
-                <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Actions</th>
-                <th className="px-5 py-3.5 text-center text-[11px] font-semibold uppercase tracking-wider text-gray-400">View</th>
+                <th className="px-3 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Patient</th>
+                <th className="px-3 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Destination</th>
+                <th className="px-3 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Kind</th>
+                <th className="px-3 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Case Type</th>
+                <th className="px-3 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Date</th>
+                <th className="px-3 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Status</th>
+                {caseStatus && <th className="px-3 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Reports</th>}
+                <th className="px-3 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Actions</th>
+                <th className="px-3 py-3.5 text-center text-[11px] font-semibold uppercase tracking-wider text-gray-400">View</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100/80">
@@ -396,17 +402,17 @@ export function ReferralTable({ referrals, onStatusChange, onUpdate }: ReferralT
                   : (ref.lawyerFirm ?? '')
                 return (
                   <tr key={ref.id} className="group hover:bg-gray-50/50 transition-colors">
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-4">
                       <p className="font-semibold text-gray-900">{ref.patientName}</p>
                       <p className="text-[11px] text-gray-400 mt-0.5">{ref.patientPhone}</p>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-4">
                       <p className="text-gray-700">{destName}</p>
                       {destSub && (
                         <p className="text-[11px] text-gray-400 mt-0.5">{destSub}</p>
                       )}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-4">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                           isMed ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-700'
@@ -416,12 +422,21 @@ export function ReferralTable({ referrals, onStatusChange, onUpdate }: ReferralT
                         {isMed ? 'Medical' : 'Legal'}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-gray-600 text-xs">{ref.caseType}</td>
-                    <td className="px-5 py-4 text-gray-400 whitespace-nowrap text-xs">{formatDate(ref.createdAt)}</td>
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-4 text-gray-600 text-xs">{ref.caseType}</td>
+                    <td className="px-3 py-4 text-gray-400 whitespace-nowrap text-xs">{formatDate(ref.createdAt)}</td>
+                    <td className="px-3 py-4">
                       <StatusBadge status={ref.status} />
                     </td>
-                    <td className="px-5 py-4">
+                    {caseStatus && (
+                      <td className="px-3 py-4">
+                        {isMed ? (
+                          <span className="text-xs text-gray-400">For attorney cases</span>
+                        ) : (
+                          <CaseFileButton side="clinic" patientName={ref.patientName} status={caseStatus[ref.id]} onOpen={() => onOpenCase(ref.id)} />
+                        )}
+                      </td>
+                    )}
+                    <td className="px-3 py-4">
                       {next ? (
                         <button
                           onClick={() => handleStatusChange(ref.id, next)}
@@ -442,7 +457,7 @@ export function ReferralTable({ referrals, onStatusChange, onUpdate }: ReferralT
                         </span>
                       )}
                     </td>
-                    <td className="px-5 py-4 text-center">
+                    <td className="px-3 py-4 text-center">
                       <button
                         onClick={() => setSelected(ref)}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-navy/5 hover:text-navy transition-all"
@@ -500,6 +515,9 @@ export function ReferralTable({ referrals, onStatusChange, onUpdate }: ReferralT
                 <p className="text-xs text-gray-400">{formatDate(ref.createdAt)}</p>
                 {ref.notes && (
                   <p className="text-xs text-gray-500 bg-gray-50/80 rounded-xl p-3 border border-gray-100/60 line-clamp-2">{ref.notes}</p>
+                )}
+                {caseStatus && ref.referralKind !== 'medical_specialist' && (
+                  <CaseFileButton side="clinic" patientName={ref.patientName} status={caseStatus[ref.id]} onOpen={() => onOpenCase(ref.id)} className="w-full" />
                 )}
                 {next && (
                   <button

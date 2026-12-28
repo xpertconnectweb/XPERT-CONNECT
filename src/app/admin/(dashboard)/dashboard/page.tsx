@@ -75,6 +75,8 @@ const ACTION_LABEL: Record<string, string> = {
   bulk_toggle_availability: 'toggled availability', bulk_delete: 'bulk deleted', settings_updated: 'updated settings',
   referral_created: 'created a referral for', referral_status_changed: 'changed referral status for',
   referral_deleted: 'deleted a referral for',
+  case_report_sent: 'sent a report to', case_report_removed: 'removed a report sent to',
+  case_message_sent: 'sent a message to',
   referrer_referral_assigned: 'assigned a partner referral for',
   referrer_referral_status_changed: 'changed partner referral status for',
   referrer_referral_updated: 'updated a partner referral for',

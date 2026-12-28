@@ -7,3 +7,4 @@ export { directoryInquiryEmail, bodyShopInquiryEmail, proInquiryEmail } from './
 export type { DirectoryInquiry } from './templates/directory'
 export { newsletterWelcomeEmail, newsletterSubscriptionEmail } from './templates/newsletter'
 export { referrerReferralNotificationEmail } from './templates/referrer'
+export { caseReportEmail, caseMessageEmail, caseInternalEmail } from './templates/case-files'

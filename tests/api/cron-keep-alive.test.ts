@@ -8,7 +8,12 @@ vi.mock('@/lib/supabase', () => ({
   supabaseAdmin: { from: (t: string) => sb.from(t) },
 }))
 
+vi.mock('@/lib/case-files/store', () => ({
+  sweepAbandonedUploads: vi.fn(),
+}))
+
 import { GET } from '@/app/api/cron/keep-alive/route'
+import { sweepAbandonedUploads } from '@/lib/case-files/store'
 
 const ORIGINAL_ENV = process.env.CRON_SECRET
 
@@ -81,6 +86,12 @@ describe('GET /api/cron/keep-alive — supabase ping', () => {
     expect(body.ok).toBe(true)
     expect(body.counts).toBeDefined()
     expect(body.timestamp).toBeDefined()
+  })
+
+  it('removes reports whose upload was abandoned', async () => {
+    vi.mocked(sweepAbandonedUploads).mockResolvedValue(3)
+    const res = await GET(req('Bearer cron-secret-xyz'))
+    expect((await res.json()).abandonedUploadsRemoved).toBe(3)
   })
 
   it('returns 500 with details when any of the three table queries errors', async () => {

@@ -30,6 +30,11 @@ export type ActivityAction =
   | 'referral_created'
   | 'referral_status_changed'
   | 'referral_deleted'
+  // What Xpert Connect gets to know about a case file: that something was
+  // sent, by whom, to whom. See src/lib/case-files/access.ts.
+  | 'case_report_sent'
+  | 'case_report_removed'
+  | 'case_message_sent'
   | 'referrer_referral_assigned'
   | 'referrer_referral_status_changed'
   | 'referrer_referral_updated'

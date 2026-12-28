@@ -131,6 +131,21 @@ const PROBES: Probe[] = [
     why: 'referrals must have all post-migration columns (insurance/adjuster + creator).',
   },
   {
+    table: 'case_documents',
+    columns: ['id', 'referral_id', 'doc_type', 'status', 'file_name_enc', 'chunk_count', 'key_version', 'sent_at'],
+    why: 'reports a clinic sends to the attorney (2027-03-case-files.sql).',
+  },
+  {
+    table: 'case_messages',
+    columns: ['id', 'referral_id', 'sender_side', 'body_enc', 'key_version'],
+    why: 'private messages between the clinic and the attorney (2027-03-case-files.sql).',
+  },
+  {
+    table: 'case_reads',
+    columns: ['referral_id', 'side', 'read_at'],
+    why: 'drives the "New" badge on a referral (2027-03-case-files.sql).',
+  },
+  {
     table: 'contacts',
     columns: ['id', 'email', 'service'],
     why: 'public contact form.',

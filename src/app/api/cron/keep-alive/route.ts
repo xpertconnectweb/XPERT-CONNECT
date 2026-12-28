@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { purgeExpired } from '@/lib/geocoding/shared-cache'
 import { hasBearerSecret } from '@/lib/security/secrets'
+import { sweepAbandonedUploads } from '@/lib/case-files/store'
 
 export async function GET(request: NextRequest) {
   // Fails closed when CRON_SECRET is unset. The old template-string
@@ -37,6 +38,10 @@ export async function GET(request: NextRequest) {
     // the keep-alive red.
     const purged = await purgeExpired()
 
+    // Reports whose upload was abandoned halfway: nobody can see them, and they
+    // would fill the 1 GB of storage. Never throws either.
+    const uploadsSwept = await sweepAbandonedUploads()
+
     return NextResponse.json({
       ok: true,
       counts: {
@@ -45,6 +50,7 @@ export async function GET(request: NextRequest) {
         lawyers: lawyers.count,
       },
       geocodeCachePurged: purged,
+      abandonedUploadsRemoved: uploadsSwept,
       timestamp: new Date().toISOString(),
     })
   } catch (err) {

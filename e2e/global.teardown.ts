@@ -1,4 +1,5 @@
 import { createServiceClient } from './helpers/supabase-admin'
+import { removeCaseFileObjectsByPrefix } from './helpers/case-files'
 
 const PREFIX_ENV = 'E2E_NAMESPACE_PREFIX'
 
@@ -8,6 +9,11 @@ async function globalTeardown() {
     return
   }
   const supabase = createServiceClient()
+
+  // Before the referrals: their rows are what says which objects are ours.
+  await removeCaseFileObjectsByPrefix(supabase, prefix).catch((e) =>
+    console.warn(`[e2e teardown] case files threw: ${e?.message ?? e}`)
+  )
 
   const tables: Array<{ table: string; col: string }> = [
     { table: 'referrals', col: 'patient_name' },

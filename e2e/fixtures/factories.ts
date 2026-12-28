@@ -1,6 +1,7 @@
 import { test as base, type TestInfo } from '@playwright/test'
 import { createServiceClient } from '../helpers/supabase-admin'
 import { makeNamespace, rand } from '../helpers/namespace'
+import { removeCaseFileObjects } from '../helpers/case-files'
 import type { ReferrerReferralStatus, CaseConfirmedStatus } from '../../src/types/professionals'
 
 type CreatedRecord = { table: string; id: string }
@@ -273,6 +274,7 @@ export const test = base.extend<Factories>({
       return data as ReferralRow
     }
     await use(create)
+    await removeCaseFileObjects(supabase, tracked.map((r) => r.id))
     for (const r of tracked.reverse()) {
       await supabase.from(r.table).delete().eq('id', r.id)
     }

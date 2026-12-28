@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react'
 import { AlertTriangle, RefreshCw, FileText, TrendingUp } from 'lucide-react'
 import { ReferralTable } from './ReferralTable'
 import { ReferralList } from './ReferralList'
+import { CaseFileModal } from './case-file/CaseFileModal'
 import { cn } from '@/lib/utils'
 import {
   REFERRAL_STATUSES,
@@ -13,6 +14,7 @@ import {
   isReferralStatus,
 } from '@/lib/referral-status'
 import { statusIcon } from '@/lib/referral-status-icons'
+import type { CaseStatus } from '@/lib/case-documents'
 import type { Referral, ReferralStatus } from '@/types/professionals'
 
 export function ReferralsView() {
@@ -21,6 +23,18 @@ export function ReferralsView() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [updateError, setUpdateError] = useState('')
+  // null = sharing reports is unavailable, and the tables leave its column out.
+  const [caseStatus, setCaseStatus] = useState<Record<string, CaseStatus> | null>(null)
+  const [openCaseId, setOpenCaseId] = useState<string | null>(null)
+
+  const fetchCaseStatus = useCallback(async () => {
+    try {
+      const res = await fetch('/api/professionals/referrals/case-status')
+      if (res.ok) setCaseStatus(await res.json())
+    } catch {
+      // Keep whatever is on screen: the list works without the chips.
+    }
+  }, [])
 
   const fetchReferrals = useCallback(async () => {
     setError(false)
@@ -38,7 +52,16 @@ export function ReferralsView() {
 
   useEffect(() => {
     fetchReferrals()
-  }, [fetchReferrals])
+    fetchCaseStatus()
+    // The report and message emails link to one case.
+    setOpenCaseId(new URLSearchParams(window.location.search).get('case'))
+  }, [fetchReferrals, fetchCaseStatus])
+
+  const closeCase = useCallback(() => {
+    setOpenCaseId(null)
+    // Or a reload would open it again.
+    if (window.location.search) window.history.replaceState(null, '', window.location.pathname)
+  }, [])
 
   // Optimistic status update
   const handleStatusChange = async (id: string, status: ReferralStatus) => {
@@ -106,10 +129,14 @@ export function ReferralsView() {
     )
   }
 
+  // From the list, not straight from the URL: an id that is not ours opens nothing.
+  const openCase = caseStatus ? referrals.find((r) => r.id === openCaseId && r.referralKind === 'lawyer') : undefined
+
   // Completion rate
   const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0
 
   return (
+    <>
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -208,6 +235,8 @@ export function ReferralsView() {
         <ReferralTable
           referrals={referrals}
           onStatusChange={handleStatusChange}
+          caseStatus={caseStatus}
+          onOpenCase={setOpenCaseId}
           onUpdate={(updated) => setReferrals((prev) => prev.map((r) => r.id === updated.id ? updated : r))}
         />
       )}
@@ -215,9 +244,23 @@ export function ReferralsView() {
       {isLawyer && (
         <ReferralList
           referrals={referrals}
+          caseStatus={caseStatus}
+          onOpenCase={setOpenCaseId}
           onUpdate={(updated) => setReferrals((prev) => prev.map((r) => r.id === updated.id ? updated : r))}
         />
       )}
+
     </div>
+
+    {/* Outside the stack: its spacing would push the overlay 24px down. */}
+    {openCase && (
+      <CaseFileModal
+        referralId={openCase.id}
+        patientName={openCase.patientName}
+        onClose={closeCase}
+        onChanged={fetchCaseStatus}
+      />
+    )}
+    </>
   )
 }

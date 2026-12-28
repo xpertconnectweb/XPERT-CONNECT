@@ -8,10 +8,13 @@ import {
   statusLabel,
   statusMeta,
 } from '@/lib/referral-status'
-import type { ReferralStatus } from '@/types/professionals'
+import { ReportChips } from '@/components/shared/ReportChips'
+import { emptyReportDates, type CaseReportDates } from '@/lib/case-documents'
+import type { ReferralKind, ReferralStatus } from '@/types/professionals'
 
 interface ReferralRow {
   id: string
+  referralKind: ReferralKind
   lawyerName: string
   lawyerFirm: string
   clinicName: string
@@ -42,6 +45,9 @@ export default function AdminReferralsPage() {
   const [search, setSearch] = useState('')
   const [selectedReferral, setSelectedReferral] = useState<ReferralRow | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null)
+  // Which reports the clinic has sent to the attorney. The dates are all the
+  // server tells an admin; null when the feature is unavailable.
+  const [reports, setReports] = useState<Record<string, CaseReportDates> | null>(null)
 
   const fetchReferrals = useCallback(async () => {
     const params = new URLSearchParams()
@@ -60,6 +66,13 @@ export default function AdminReferralsPage() {
   useEffect(() => {
     fetchReferrals()
   }, [fetchReferrals])
+
+  useEffect(() => {
+    fetch('/api/admin/referrals/reports')
+      .then((res) => (res.ok ? res.json() : null))
+      .then(setReports)
+      .catch(() => setReports(null))
+  }, [])
 
   // Honor a ?status= deep link from the dashboard (drill-down).
   useEffect(() => {
@@ -161,6 +174,7 @@ export default function AdminReferralsPage() {
                 <th className="px-4 py-3 font-medium">Clinic</th>
                 <th className="px-4 py-3 font-medium">Case Type</th>
                 <th className="px-4 py-3 font-medium">Status</th>
+                {reports && <th className="px-4 py-3 font-medium">Reports sent</th>}
                 <th className="px-4 py-3 font-medium">Date</th>
                 <th className="px-4 py-3 font-medium text-right">Actions</th>
               </tr>
@@ -168,7 +182,7 @@ export default function AdminReferralsPage() {
             <tbody className="divide-y divide-gray-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
+                  <td colSpan={reports ? 8 : 7} className="px-4 py-8 text-center text-gray-500">
                     No referrals found.
                   </td>
                 </tr>
@@ -202,6 +216,15 @@ export default function AdminReferralsPage() {
                         ))}
                       </select>
                     </td>
+                    {reports && (
+                      <td className="px-4 py-3">
+                        {ref.referralKind === 'medical_specialist' ? (
+                          <span className="text-gray-400">—</span>
+                        ) : (
+                          <ReportChips reports={reports[ref.id] ?? emptyReportDates()} className="flex-nowrap" />
+                        )}
+                      </td>
+                    )}
                     <td className="px-4 py-3 text-gray-500 whitespace-nowrap">
                       {new Date(ref.createdAt).toLocaleDateString()}
                     </td>

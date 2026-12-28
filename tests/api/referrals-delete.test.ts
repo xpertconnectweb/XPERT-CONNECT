@@ -26,10 +26,15 @@ vi.mock('@/lib/activity-log', () => ({
   logActivity: vi.fn().mockResolvedValue(undefined),
 }))
 
+vi.mock('@/lib/case-files/store', () => ({
+  deleteReferralFiles: vi.fn(),
+}))
+
 import { DELETE } from '@/app/api/professionals/referrals/[id]/route'
 import * as auth from '@/lib/api-auth'
 import * as data from '@/lib/data'
 import * as activity from '@/lib/activity-log'
+import * as caseFiles from '@/lib/case-files/store'
 
 const mockedAuth = vi.mocked(auth)
 const mockedData = vi.mocked(data)
@@ -92,6 +97,19 @@ describe('DELETE /api/professionals/referrals/[id]', () => {
     expect(res.status).toBe(404)
     expect(sb.calls).toHaveLength(0)
     expect(mockedActivity.logActivity).not.toHaveBeenCalled()
+  })
+
+  // The database cascades to the rows of its reports, but not to their bytes.
+  it('removes the stored reports first, and keeps the referral if that fails', async () => {
+    const remove = vi.mocked(caseFiles.deleteReferralFiles)
+    await DELETE(buildRequest(null), PARAMS)
+    expect(remove).toHaveBeenCalledWith('ref-test-1')
+
+    sb.reset({ data: null, error: null, count: 1 })
+    remove.mockRejectedValueOnce(new Error('storage down'))
+    const res = await DELETE(buildRequest(null), PARAMS)
+    expect(res.status).toBe(500)
+    expect(sb.calls).toHaveLength(0)
   })
 
   // A delete matching no row is not a PostgREST error, so the row count is

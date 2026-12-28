@@ -99,5 +99,23 @@ export async function credentialsSignIn(username: string, password: string): Pro
  * always visible to /api/auth/session before role-routing fired.
  */
 export function goToPortal() {
-  window.location.assign('/professionals')
+  window.location.assign(portalDestination(window.location.search))
+}
+
+/**
+ * Where to land after signing in: the portal page the visitor was sent here
+ * from, or `/professionals`.
+ *
+ * The emails about reports and messages link to one case. The middleware puts
+ * that address in `callbackUrl`, and without this it was dropped, so the
+ * attorney landed on the map with no idea which case the email meant.
+ *
+ * Only a path inside the portal is honoured. Anything else (another site,
+ * `//evil.com`, the login itself) falls back, or a crafted login link could
+ * send people elsewhere right after they typed their password.
+ */
+export function portalDestination(search: string): string {
+  const target = new URLSearchParams(search).get('callbackUrl') ?? ''
+  if (!/^\/professionals\/[\w-]+(\/[\w-]+)*(\?[\w=&%.-]*)?$/.test(target)) return '/professionals'
+  return target.startsWith('/professionals/login') ? '/professionals' : target
 }

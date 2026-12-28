@@ -132,6 +132,13 @@ export default defineConfig({
       dependencies: ['setup'],
     },
     {
+      // No storageState: each test signs in its own clinic and firm.
+      name: 'chromium-case-files',
+      testMatch: /case-files[\\/].*\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
+    },
+    {
       name: 'chromium-edge',
       testMatch: /edge-cases[\\/].*\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },

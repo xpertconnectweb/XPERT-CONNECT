@@ -7,6 +7,7 @@
 import { config } from 'dotenv'
 import path from 'node:path'
 import { createClient } from '@supabase/supabase-js'
+import { removeCaseFileObjectsByPrefix } from '../helpers/case-files'
 
 config({ path: path.resolve(process.cwd(), '.env.test') })
 
@@ -39,6 +40,8 @@ async function main() {
   ]
 
   console.log(`Sweeping records matching prefix "${prefix}"...`)
+  // Before the referrals: their rows are what says which objects are ours.
+  console.log(`  case files: removed ${await removeCaseFileObjectsByPrefix(supabase, prefix)} objects`)
   for (const { table, col } of tables) {
     const { error, count } = await supabase
       .from(table)

@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { StatusBadge } from './StatusBadge'
+import { CaseFileButton } from './case-file/CaseFileButton'
+import type { CaseStatus } from '@/lib/case-documents'
 import {
   Building2,
   Calendar,
@@ -331,10 +333,13 @@ function ReferralDetailModal({
 /* ── Main List ── */
 interface ReferralListProps {
   referrals: Referral[]
+  /** null when sharing reports is unavailable. */
+  caseStatus: Record<string, CaseStatus> | null
+  onOpenCase: (referralId: string) => void
   onUpdate?: (updated: Referral) => void
 }
 
-export function ReferralList({ referrals, onUpdate }: ReferralListProps) {
+export function ReferralList({ referrals, caseStatus, onOpenCase, onUpdate }: ReferralListProps) {
   const [selected, setSelected] = useState<Referral | null>(null)
 
   if (referrals.length === 0) {
@@ -378,6 +383,7 @@ export function ReferralList({ referrals, onUpdate }: ReferralListProps) {
                 <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Coverage</th>
                 <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Date</th>
                 <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Status</th>
+                {caseStatus && <th className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-400">Reports</th>}
                 <th className="px-5 py-3.5 text-center text-[11px] font-semibold uppercase tracking-wider text-gray-400">View</th>
               </tr>
             </thead>
@@ -410,6 +416,11 @@ export function ReferralList({ referrals, onUpdate }: ReferralListProps) {
                   <td className="px-5 py-4">
                     <StatusBadge status={ref.status} />
                   </td>
+                  {caseStatus && (
+                    <td className="px-5 py-4">
+                      <CaseFileButton side="lawyer" patientName={ref.patientName} status={caseStatus[ref.id]} onOpen={() => onOpenCase(ref.id)} />
+                    </td>
+                  )}
                   <td className="px-5 py-4 text-center">
                     <button
                       onClick={() => setSelected(ref)}
@@ -460,6 +471,9 @@ export function ReferralList({ referrals, onUpdate }: ReferralListProps) {
                   {formatDate(ref.createdAt)}
                 </div>
               </div>
+              {caseStatus && (
+                <CaseFileButton side="lawyer" patientName={ref.patientName} status={caseStatus[ref.id]} onOpen={() => onOpenCase(ref.id)} className="w-full" />
+              )}
               {ref.notes && (
                 <p className="text-xs text-gray-500 bg-gray-50/80 rounded-xl p-3 border border-gray-100/60 line-clamp-2">{ref.notes}</p>
               )}

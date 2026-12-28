@@ -34,6 +34,8 @@ export const RATE_LIMITS = {
   newsletterPerEmail: { bucket: 'newsletter:email', limit: 3, windowSeconds: 24 * 60 * 60 },
   inquiryPerIp: { bucket: 'inquiry:ip', limit: 10, windowSeconds: 60 * 60 },
   referralPerUser: { bucket: 'referral:user', limit: 30, windowSeconds: 60 * 60 },
+  caseUploadPerUser: { bucket: 'case-upload:user', limit: 40, windowSeconds: 60 * 60 },
+  caseMessagePerUser: { bucket: 'case-message:user', limit: 60, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, RateLimitRule>
 
 /**

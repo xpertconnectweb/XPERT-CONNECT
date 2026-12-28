@@ -8,6 +8,7 @@ import {
 } from '@/lib/data'
 import { supabaseAdmin } from '@/lib/supabase'
 import { logActivity } from '@/lib/activity-log'
+import { deleteReferralFiles } from '@/lib/case-files/store'
 import { REFERRAL_MUTABLE_FIELDS, EMAIL_RE } from '@/lib/validation'
 import { isReferralStatus } from '@/lib/referral-status'
 import { sanitize, isValidPhone } from '@/lib/sanitize'
@@ -112,6 +113,11 @@ export async function DELETE(
     if (!existing) {
       return NextResponse.json({ error: 'Referral not found' }, { status: 404 })
     }
+
+    // The rows of its reports go with it (ON DELETE CASCADE), but their bytes
+    // live in Storage, which would keep them for good. Before the row, so that
+    // a failure here leaves a referral that can be deleted again.
+    await deleteReferralFiles(id)
 
     // `count` because a delete matching no row is not a PostgREST error: the
     // 404 above closes the ordinary race, this closes the one where the row
