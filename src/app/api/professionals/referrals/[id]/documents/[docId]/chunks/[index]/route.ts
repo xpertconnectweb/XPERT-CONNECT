@@ -5,7 +5,8 @@ import { caseRoute } from '@/lib/case-files/http'
 import { deleteDocument, getDocument, storeChunk } from '@/lib/case-files/store'
 import { ALLOWED_FILES_TEXT, CHUNK_BYTES, chunkLength } from '@/lib/case-documents'
 
-export const maxDuration = 30
+/** 3 MiB at half a megabit per second is 50 seconds. */
+export const maxDuration = 60
 
 /** Step 2 of 3: one part of the file, encrypted here before it is stored. */
 export async function PUT(

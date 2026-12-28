@@ -17,8 +17,8 @@ import { caseDocumentLabel, type CaseDocumentType } from '@/lib/case-documents'
 import type { ActivityAction } from '@/types/admin'
 
 export const dynamic = 'force-dynamic'
-/** 25 MB over a slow phone connection; the default would cut it off. */
-export const maxDuration = 60
+/** 25 MB over a slow connection takes minutes, and the function lives as long as the download. */
+export const maxDuration = 300
 
 type Params = { params: Promise<{ id: string; docId: string }> }
 
