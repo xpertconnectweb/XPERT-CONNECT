@@ -70,6 +70,30 @@ describe('notices about case files', () => {
     expect(recipients()).toEqual(['front@clinic.test', INTERNAL_EMAIL])
   })
 
+  it('says so when the clinic has no email, because nobody there finds out', async () => {
+    vi.mocked(data.getClinicById).mockResolvedValue(fakeClinic({ email: '' }) as never)
+    await notifyMessageSent(referral, 'lawyer', { id: 'msg-1', createdAt: SENT_AT })
+    expect(recipients()).toEqual([INTERNAL_EMAIL])
+    const { html } = mail.mock.calls[0][0]
+    expect(html).toContain('has no email on file')
+    expect(html).not.toContain('no portal login yet')
+  })
+
+  it('says so when the firm has neither login nor email', async () => {
+    vi.mocked(data.getLawyerById).mockResolvedValue(fakeLawyer({ email: '' }) as never)
+    vi.mocked(data.getLawyerUsersByEntityId).mockResolvedValue([])
+    await notifyMessageSent(referral, 'clinic', { id: 'msg-1', createdAt: SENT_AT })
+    const { html } = mail.mock.calls[0][0]
+    expect(html).toContain('nobody there can read the message')
+    expect(html).toContain('has no email on file')
+  })
+
+  it('adds no warning when the other side can be reached', async () => {
+    await notifyReportSent(referral, 'mri_report', SENT_AT)
+    await notifyMessageSent(referral, 'lawyer', { id: 'msg-1', createdAt: SENT_AT })
+    for (const [m] of mail.mock.calls) expect(m.html).not.toMatch(/no portal login yet|no email on file/)
+  })
+
   it('still tells Xpert Connect when an address fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     mail.mockRejectedValueOnce(new Error('bounced'))

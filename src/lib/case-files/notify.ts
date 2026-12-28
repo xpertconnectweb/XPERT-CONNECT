@@ -35,6 +35,17 @@ async function addressesOf(side: CaseSide, referral: CaseReferral): Promise<{ em
   return { emails: Array.from(emails), users: users.length }
 }
 
+/**
+ * What stops the other side from finding out. With no email or no login on
+ * file, Xpert Connect would read "sent" and believe somebody there knows.
+ */
+function reachNotices(name: string, { emails, users }: { emails: string[]; users: number }, action: string): string[] {
+  return [
+    ...(users === 0 ? [`${name} has no portal login yet, so nobody there can ${action}.`] : []),
+    ...(emails.length === 0 ? [`${name} has no email on file, so nobody there was notified. Please let them know and add their email.`] : []),
+  ]
+}
+
 export function firmNameOf(referral: CaseReferral): string {
   return referral.lawyerFirm || referral.lawyerName || 'Attorney'
 }
@@ -59,13 +70,10 @@ export async function notifyReportSent(
   try {
     const label = caseDocumentLabel(docType)
     const firm = firmNameOf(referral)
-    const [{ emails, users }, storage] = await Promise.all([addressesOf('lawyer', referral), storageNotice()])
-    const notices = [
-      ...(users === 0 ? [`${firm} has no portal login yet, so nobody there can download the report.`] : []),
-      ...storage,
-    ]
+    const [reach, storage] = await Promise.all([addressesOf('lawyer', referral), storageNotice()])
+    const notices = [...reachNotices(firm, reach, 'download the report'), ...storage]
     await sendInOrder([
-      ...emails.map((to) => () => caseReportEmail(to, firm, referral.clinicName, label, referral.id)),
+      ...reach.emails.map((to) => () => caseReportEmail(to, firm, referral.clinicName, label, referral.id)),
       () => caseInternalEmail({ what: label, from: referral.clinicName, to: firm, sentAt, notices }),
     ])
   } catch (err) {
@@ -83,10 +91,11 @@ export async function notifyMessageSent(
     if (await alreadyNotified(referral.id, side, message.id, MESSAGE_EMAIL_QUIET_MINUTES)) return
     const firm = firmNameOf(referral)
     const [from, to] = side === 'clinic' ? [referral.clinicName, firm] : [firm, referral.clinicName]
-    const { emails } = await addressesOf(side === 'clinic' ? 'lawyer' : 'clinic', referral)
+    const reach = await addressesOf(side === 'clinic' ? 'lawyer' : 'clinic', referral)
+    const notices = reachNotices(to, reach, 'read the message')
     await sendInOrder([
-      ...emails.map((address) => () => caseMessageEmail(address, to, from, referral.id)),
-      () => caseInternalEmail({ what: 'Message', from, to, sentAt: message.createdAt }),
+      ...reach.emails.map((address) => () => caseMessageEmail(address, to, from, referral.id)),
+      () => caseInternalEmail({ what: 'Message', from, to, sentAt: message.createdAt, notices }),
     ])
   } catch (err) {
     console.error('case files: notifyMessageSent failed:', err instanceof Error ? err.message : err)
