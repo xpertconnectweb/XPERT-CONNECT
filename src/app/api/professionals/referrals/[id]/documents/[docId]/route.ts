@@ -70,12 +70,14 @@ export async function GET(_request: NextRequest, { params }: Params) {
     const stream = new ReadableStream<Uint8Array>({
       async pull(controller) {
         try {
-          controller.enqueue(new Uint8Array(index === 0 ? first : await readChunk(doc, index)))
+          const part = new Uint8Array(index === 0 ? first : await readChunk(doc, index))
           index += 1
-          if (index === doc.chunk_count) {
-            await markDownloaded(doc.id)
-            controller.close()
-          }
+          const last = index === doc.chunk_count
+          // Before the last part, never after it: with Content-Length met, the
+          // browser is done and Vercel stops the function on the spot.
+          if (last) await markDownloaded(doc.id)
+          controller.enqueue(part)
+          if (last) controller.close()
         } catch (err) {
           controller.error(err)
         }

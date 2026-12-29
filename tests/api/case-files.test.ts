@@ -258,6 +258,20 @@ describe('downloading a report', () => {
     expect(db.markDownloaded).toHaveBeenCalledWith('doc-1')
   })
 
+  it('marks it downloaded before the last bytes leave: the server may stop right after them', async () => {
+    const events: string[] = []
+    db.markDownloaded.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      events.push('marked')
+    })
+    db.getDocument.mockResolvedValue(doc({ status: 'ready' }))
+    db.readChunk.mockResolvedValue(Buffer.alloc(20))
+    const reader = (await document.GET(request(), params())).body!.getReader()
+    for (let got = 0; got < 20; ) got += (await reader.read()).value!.length
+    events.push('last bytes received')
+    expect(events).toEqual(['marked', 'last bytes received'])
+  })
+
   it('answers an error, not an empty file, when the bytes are damaged', async () => {
     db.getDocument.mockResolvedValue(doc({ status: 'ready' }))
     db.readChunk.mockRejectedValue(new Error('unable to authenticate data'))
