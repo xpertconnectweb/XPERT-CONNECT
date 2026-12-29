@@ -14,6 +14,7 @@ import {
   internalNotificationEmail,
   clinicToLawyerReferralEmail,
 } from '@/lib/email/templates/referral'
+import * as email from '@/lib/email'
 import { sendEmail } from '@/lib/email/base'
 
 const mockedSend = vi.mocked(sendEmail)
@@ -152,5 +153,29 @@ describe('internalNotificationEmail', () => {
     const html = lastHtml()
     expect(html).toContain('From Clinic')
     expect(html).toContain('To Specialist')
+  })
+})
+
+describe('names with symbols', () => {
+  const NAME = 'Smith & Sons <b>'
+  const visitor = { name: NAME, email: 'a@b.test', phone: '305-555-0000' } as never
+  const place = { id: 'x-1', name: NAME, city: 'Miami', county: '', state: 'FL', kind: '', address: '', phone: '', website: '', practiceAreas: [] } as never
+
+  it.each<[string, () => unknown]>([
+    ['contact form', () => email.contactFormEmail(NAME, 'a@b.test', '', '', 'hi')],
+    ['directory lead', () => email.directoryInquiryEmail(visitor, place)],
+    ['body shop lead', () => email.bodyShopInquiryEmail(visitor, place)],
+    ['referral to a clinic', () => email.referralCreatedEmail('Clinic', 'c@d.test', NAME, NAME, 'P', 'Other')],
+    ['internal notice', () => email.internalNotificationEmail(NAME, '', NAME, 'P', 'Other', '2026-12-28T15:00:00Z')],
+    ['referral to a specialist', () => email.clinicToMedicalSpecialistReferralEmail('Clinic', 'c@d.test', NAME, 'MRI & CT', 'P', '1', 'Other')],
+    ['partner referral', () => email.referrerReferralNotificationEmail(NAME, 'FL', 'P', '1', '', 'clinic', 'Other', '', '2026-12-28T15:00:00Z')],
+    ['referral to a firm', () => email.clinicToLawyerReferralEmail('Firm', 'c@d.test', NAME, 'P', '1', 'Other')],
+  ])('%s: plain in the subject, escaped in the body', async (_name, send) => {
+    await send()
+    const { subject, html } = mockedSend.mock.calls[0][0]
+    expect(subject).toContain(NAME)
+    expect(subject).not.toContain('&amp;')
+    expect(html).toContain('Smith &amp; Sons &lt;b&gt;')
+    expect(html).not.toContain(NAME)
   })
 })

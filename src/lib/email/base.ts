@@ -13,6 +13,7 @@ export const INTERNAL_EMAIL = (process.env.INTERNAL_EMAIL || 'xpertconnect.web@g
   .map((address) => address.trim())
   .filter(Boolean)
 
+/** For the HTML body only. A subject is plain text, where "&amp;" shows as written. */
 export function escapeHtml(str: string): string {
   return str
     .replace(/&/g, '&amp;')

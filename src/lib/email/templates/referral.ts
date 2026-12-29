@@ -65,7 +65,7 @@ export function referralCreatedEmail(
 
   return sendEmail({
     to: clinicEmail,
-    subject: `New Patient Referral from ${safe.lawyerName} | Xpert Connect`,
+    subject: `New Patient Referral from ${lawyerName} | Xpert Connect`,
     html: wrapInLayout(`
       ${logoBar()}
       ${headerBanner('New Patient Referral', 'A new referral has been submitted for your clinic', 'linear-gradient(135deg,#1e3a8a 0%,#2563eb 50%,#3b82f6 100%)', '&#127973;')}
@@ -129,7 +129,7 @@ export function internalNotificationEmail(
 
   return sendEmail({
     to: INTERNAL_EMAIL,
-    subject: `[Internal] New Referral: ${safe.senderName} → ${safe.recipientName}`,
+    subject: `[Internal] New Referral: ${senderName} → ${recipientName}`,
     html: wrapInLayout(`
       ${logoBar()}
       ${headerBannerWithBadge('New Referral Activity', 'A new referral has been recorded in the system', 'linear-gradient(135deg,#991b1b 0%,#dc2626 50%,#ef4444 100%)', 'Internal')}
@@ -181,7 +181,7 @@ export function clinicToMedicalSpecialistReferralEmail(
 
   return sendEmail({
     to: targetClinicEmail,
-    subject: `New ${safe.specialistType} referral from ${safe.sourceClinicName} | Xpert Connect`,
+    subject: `New ${specialistType} referral from ${sourceClinicName} | Xpert Connect`,
     html: wrapInLayout(`
       ${logoBar()}
       ${headerBanner('New Medical Specialist Referral', 'A clinic has referred a patient to your team', 'linear-gradient(135deg,#0f766e 0%,#14b8a6 50%,#10b981 100%)', '&#127973;')}
@@ -242,7 +242,7 @@ export function clinicToLawyerReferralEmail(
 
   return sendEmail({
     to: lawyerEmail,
-    subject: `New Patient Referral from ${safe.clinicName} | Xpert Connect`,
+    subject: `New Patient Referral from ${clinicName} | Xpert Connect`,
     html: wrapInLayout(`
       ${logoBar()}
       ${headerBanner('New Patient Referral', 'A clinic has referred a patient to your firm', 'linear-gradient(135deg,#92400e 0%,#b45309 50%,#d97706 100%)', '&#9878;')}

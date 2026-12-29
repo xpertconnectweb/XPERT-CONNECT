@@ -59,7 +59,7 @@ export function referrerReferralNotificationEmail(
 
   return sendEmail({
     to: INTERNAL_EMAIL,
-    subject: `[Partner Referral] New from ${safe.referrerName} — ${stateLabel}`,
+    subject: `[Partner Referral] New from ${referrerName} — ${stateLabel}`,
     html: wrapInLayout(`
       ${logoBar()}
       ${headerBannerWithBadge('New Partner Referral', 'A referrer has submitted a new client referral', 'linear-gradient(135deg,#c2410c 0%,#ea580c 50%,#f97316 100%)', 'Partner Referral')}

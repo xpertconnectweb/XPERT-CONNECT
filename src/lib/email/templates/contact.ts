@@ -22,7 +22,7 @@ export function contactFormEmail(
 
   return sendEmail({
     to: INTERNAL_EMAIL,
-    subject: `New Contact Message from ${safe.name}`,
+    subject: `New Contact Message from ${name}`,
     html: wrapInLayout(`
       ${logoBar()}
       ${headerBannerWithBadge('New Contact Message', 'Someone wants to connect with you', 'linear-gradient(135deg,#047857 0%,#059669 50%,#10b981 100%)', 'Internal')}

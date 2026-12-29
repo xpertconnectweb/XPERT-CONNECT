@@ -37,7 +37,7 @@ export function directoryInquiryEmail(
 
   return sendEmail({
     to: INTERNAL_EMAIL,
-    subject: `Directory lead: ${safe.name} asked about ${safe.firm}`,
+    subject: `Directory lead: ${visitor.name} asked about ${firm.name}`,
     html: wrapInLayout(`
       ${logoBar()}
       ${headerBannerWithBadge('New Directory Lead', 'Someone requested a lawyer&rsquo;s information', 'linear-gradient(135deg,#1e3a5f 0%,#2c5282 50%,#3b6cb5 100%)', 'Internal')}
@@ -91,7 +91,7 @@ export function bodyShopInquiryEmail(
 
   return sendEmail({
     to: INTERNAL_EMAIL,
-    subject: `Body shop lead: ${safe.name} asked about ${safe.shop}`,
+    subject: `Body shop lead: ${visitor.name} asked about ${shop.name}`,
     html: wrapInLayout(`
       ${logoBar()}
       ${headerBannerWithBadge('New Body Shop Lead', 'Someone requested a body shop&rsquo;s information', 'linear-gradient(135deg,#1e3a5f 0%,#2c5282 50%,#3b6cb5 100%)', 'Internal')}
